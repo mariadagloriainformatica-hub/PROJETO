@@ -1,0 +1,14 @@
+{% extends 'reservas/base.html' %}
+
+{% block content %}
+<h1>Salas</h1>
+<p>Visualize e reserve as salas disponíveis no campus</p>
+
+<div class="grid-salas">
+    {% for sala in salas %}
+        <a href="{% url 'detalhe_sala' sala.id %}" class="card-sala">
+            {{ sala.nome|upper }}
+        </a>
+    {% endfor %}
+</div>
+{% endblock %}

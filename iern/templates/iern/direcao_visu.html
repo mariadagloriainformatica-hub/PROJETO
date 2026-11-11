@@ -1,0 +1,123 @@
+
+{% load static %}
+<html>
+<head>
+    <title>IERN - Visualizar Direção</title>
+
+    <link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/bootstrap/3.2.0/css/bootstrap.min.css">
+    <link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/bootstrap/3.2.0/css/bootstrap-theme.min.css">
+    <link rel="stylesheet" href="{% static 'css/iern.css' %}">
+</head>
+
+<body>
+<div class="layout">
+
+    <!-- Menu lateral -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h2>
+                <a href="{% url 'index' %}" class="btn-home">
+                    Sistema do IERN
+                </a>
+            </h2>
+        </div>
+
+        <nav class="sidebar-menu">
+            <a href="#">Gerenciar Professores</a>
+            <a href="#">Gerenciar Salas</a>
+            <a href="#">Reservas de Salas</a>
+        </nav>
+    </aside>
+
+    <!-- Área central -->
+    <main class="main">
+        <div class="content container">
+            <div class="row">
+                <div class="col-md-10 col-md-offset-1">
+
+                    <!-- Cabeçalho -->
+                    <div class="page-header clearfix">
+                        <h2 class="pull-left">Informações do Membro da Direção</h2>
+
+                        <a href="{% url 'direcao_list' %}"
+                           class="btn btn-warning btn-lg pull-right"
+                           style="font-weight: bold;">
+                            ⬅ Voltar
+                        </a>
+                    </div>
+
+                    <!-- Card de informações -->
+                    <div class="panel panel-default">
+
+                        <div class="panel-heading">
+                            <strong>{{ membro.nome }}</strong> – {{ membro.cargo }}
+                        </div>
+
+                        <div class="panel-body">
+
+                            <h4 class="text-primary">Dados Pessoais</h4>
+
+                            <table class="table table-striped">
+                                <tr>
+                                    <th>Nome:</th>
+                                    <td>{{ membro.nome }}</td>
+                                </tr>
+
+                                <tr>
+                                    <th>CPF:</th>
+                                    <td>{{ membro.cpf }}</td>
+                                </tr>
+
+                                <tr>
+                                    <th>Telefone:</th>
+                                    <td>{{ membro.telefone|default:"Não informado" }}</td>
+                                </tr>
+
+                                <tr>
+                                    <th>E-mail:</th>
+                                    <td>{{ membro.email }}</td>
+                                </tr>
+
+                                <tr>
+                                    <th>Data de Nascimento:</th>
+                                    <td>{{ membro.data_de_nascimento|date:"d/m/Y" }}</td>
+                                </tr>
+
+                                <tr>
+                                    <th>Endereço:</th>
+                                    <td>{{ membro.endereco|default:"Não informado" }}</td>
+                                </tr>
+                            </table>
+
+                            <hr>
+
+                            <h4 class="text-primary">Dados Profissionais</h4>
+
+                            <table class="table table-striped">
+                                <tr>
+                                    <th>Cargo:</th>
+                                    <td>{{ membro.cargo }}</td>
+                                </tr>
+
+                                <tr>
+                                    <th>Setor:</th>
+                                    <td>{{ membro.setor|default:"Não informado" }}</td>
+                                </tr>
+
+                                <tr>
+                                    <th>Data de Ingresso:</th>
+                                    <td>{{ membro.data_ingresso|date:"d/m/Y" }}</td>
+                                </tr>
+                            </table>
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+</div>
+</body>
+</html>

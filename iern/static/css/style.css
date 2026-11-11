@@ -1,0 +1,132 @@
+
+/* Área principal */
+.main {
+    padding: 20px;
+    background-color: #ffffff;
+    min-height: 100vh;
+}
+
+/* Tabela */
+.tabela-alunos {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    font-family: Arial, sans-serif;
+    background-color: #ffffff;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+/* Cabeçalho da tabela */
+.tabela-alunos thead {
+    background-color: #5b21b6;
+    color: #ffffff;
+}
+
+.tabela-alunos th,
+.tabela-alunos td {
+    padding: 12px 14px;
+    border: 1px solid #e5d9f5;
+    text-align: left;
+}
+
+/* Linhas alternadas */
+.tabela-alunos tr:nth-child(even) {
+    background-color: #f5f0ff;
+}
+
+/* Efeito ao passar o mouse */
+.tabela-alunos tbody tr:hover {
+    background-color: #ede3ff;
+    transition: 0.2s ease;
+}
+
+/* Coluna de ações */
+.col-acoes {
+    white-space: nowrap;
+}
+
+/* Botões gerais */
+.btn {
+    display: inline-block;
+    padding: 6px 12px;
+    margin-right: 4px;
+    font-size: 0.85rem;
+    border-radius: 5px;
+    text-decoration: none;
+    border: none;
+    transition: 0.2s ease;
+}
+
+/* Botão visualizar */
+.btn-info {
+    background-color: #7c3aed;
+    color: #ffffff;
+}
+
+.btn-info:hover {
+    background-color: #6d28d9;
+    color: #ffffff;
+}
+
+/* Botão editar */
+.btn-warning {
+    background-color: #e9d5ff;
+    color: #581c87;
+}
+
+.btn-warning:hover {
+    background-color: #d8b4fe;
+    color: #3b0764;
+}
+
+/* Botão excluir */
+.btn-danger {
+    background-color: #dc3545;
+    color: #ffffff;
+}
+
+.btn-danger:hover {
+    background-color: #bb2d3b;
+    color: #ffffff;
+}
+
+/* Botão adicionar */
+.btn-success {
+    background-color: #6d28d9;
+    color: #ffffff;
+    border: none;
+}
+
+.btn-success:hover {
+    background-color: #5b21b6;
+    color: #ffffff;
+}
+
+/* Botão Home */
+.btn-home {
+    display: inline-block;
+    background-color: #ffffff;
+    color: #5b21b6;
+    text-decoration: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    font-weight: bold;
+    font-size: 15px;
+    transition: 0.2s ease;
+    border: 2px solid #ffffff;
+    text-align: center;
+}
+
+.btn-home:hover {
+    background-color: #ede3ff;
+    border-color: #c4b5fd;
+    color: #4c1d95;
+    text-decoration: none;
+}
+
+/* Títulos */
+.page-header h2 {
+    color: #4c1d95;
+    font-weight: bold;
+}

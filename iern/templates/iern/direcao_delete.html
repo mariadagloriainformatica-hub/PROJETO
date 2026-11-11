@@ -1,0 +1,84 @@
+
+{% load static %}
+<html>
+<head>
+    <title>IERN - Excluir Membro da Direção</title>
+
+    <link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/bootstrap/3.2.0/css/bootstrap.min.css">
+    <link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/bootstrap/3.2.0/css/bootstrap-theme.min.css">
+    <link rel="stylesheet" href="{% static 'css/iern.css' %}">
+</head>
+
+<body>
+<div class="layout">
+
+    <!-- Menu lateral -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h2>
+                <a href="{% url 'index' %}" class="btn-home">
+                    Sistema do IERN
+                </a>
+            </h2>
+        </div>
+
+        <nav class="sidebar-menu">
+            <a href="#">Gerenciar Professores</a>
+            <a href="#">Gerenciar Salas</a>
+            <a href="#">Reservas de Salas</a>
+        </nav>
+    </aside>
+
+    <!-- Área central -->
+    <main class="main">
+        <div class="content container">
+            <div class="row">
+                <div class="col-md-8 col-md-offset-2">
+
+                    <!-- Painel de confirmação -->
+                    <div class="panel panel-danger">
+
+                        <div class="panel-heading">
+                            <h3 class="panel-title">Confirmar Exclusão</h3>
+                        </div>
+
+                        <div class="panel-body">
+
+                            <p>
+                                Você tem certeza que deseja excluir o membro da direção?
+                            </p>
+
+                            <h4>
+                                {{ membro.nome }} – Cargo: {{ membro.cargo }}
+                            </h4>
+
+                            <p>
+                                <strong>Esta ação não pode ser desfeita!</strong>
+                            </p>
+
+                            <form method="POST" action="">
+                                {% csrf_token %}
+
+                                <button type="submit" class="btn btn-danger btn-lg">
+                                    Excluir Membro
+                                </button>
+
+                                <a href="{% url 'direcao_list' %}"
+                                   class="btn btn-warning btn-lg pull-right"
+                                   style="font-weight: bold;">
+                                    ⬅ Cancelar
+                                </a>
+
+                            </form>
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+</div>
+</body>
+</html>

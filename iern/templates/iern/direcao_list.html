@@ -1,0 +1,96 @@
+
+{% load static %}
+<html>
+<head>
+    <title>IERN - Gerenciar Direção</title>
+
+    <link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/bootstrap/3.2.0/css/bootstrap.min.css">
+    <link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/bootstrap/3.2.0/css/bootstrap-theme.min.css">
+    <link rel="stylesheet" href="{% static 'css/iern.css' %}">
+</head>
+
+<body>
+<div class="layout">
+
+    <!-- Menu lateral -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h2>
+                <a href="{% url 'index' %}" class="btn-home">
+                    Sistema do IERN
+                </a>
+            </h2>
+        </div>
+
+        <nav class="sidebar-menu">
+            <a href="#">Gerenciar Professores</a>
+            <a href="#">Gerenciar Direção</a>
+            <a href="#">Gerenciar Salas</a>
+            <a href="#">Reservas de Salas</a>
+        </nav>
+    </aside>
+
+    <!-- Área central -->
+    <main class="main">
+        <div class="content container">
+            <div class="row">
+                <div class="col-md-12">
+
+                    <!-- Cabeçalho da página -->
+                    <div class="page-header clearfix">
+                        <h2 class="pull-left">Lista da Direção</h2>
+
+                        <!-- Botão adicionar membro -->
+                        <a href="#" class="btn btn-success pull-right">
+                            + Adicionar Membro
+                        </a>
+                    </div>
+
+                    <!-- Tabela -->
+                    <table class="tabela-direcao">
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                <th>CPF</th>
+                                <th>E-mail</th>
+                                <th>Telefone</th>
+                                <th>Cargo</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for membro in direcao %}
+                            <tr>
+                                <td>{{ membro.nome }}</td>
+                                <td>{{ membro.cpf }}</td>
+                                <td>{{ membro.email }}</td>
+                                <td>{{ membro.telefone }}</td>
+                                <td>{{ membro.cargo }}</td>
+
+                                <td class="col-acoes">
+                                    <a href="{% url 'direcao_visu' pk=direcao.pk %}" class="btn btn-info">Visualizar</a>
+                                    <a href="{% url 'direcao_add' %}" class="btn btn-success pull-right">
+                                    <a href="{% url ' direcao_edit' pk=direcao.pk %}" class="btn btn-warning">Editar</a>
+                                    <a href="{% url 'direcao_delete' pk=direcao.pk %}" class="btn btn-danger">Excluir</a>
+                                </td>
+                            </tr>
+
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center">
+                                    Nenhum membro da direção cadastrado.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+</div>
+</body>
+</html>
