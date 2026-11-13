@@ -1,0 +1,44 @@
+{% extends 'iern/base.html' %}
+
+{% block title %}Confirmar exclusão - Room Workflow{% endblock %}
+{% block page_title %}Confirmar exclusão{% endblock %}
+
+{% block content %}
+
+<div class="confirmacao-container">
+
+    <div class="confirmacao-icone">
+        !
+    </div>
+
+    <h1>Tem certeza?</h1>
+
+    <p>
+        Você está prestes a excluir o seguinte registro:
+    </p>
+
+    <div class="confirmacao-item">
+        <strong>{{ objeto }}</strong>
+    </div>
+
+    <p>
+        Essa ação não poderá ser desfeita.
+    </p>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <button type="submit" class="botao-excluir">
+            Sim, excluir
+        </button>
+
+        <a href="javascript:history.back()" class="botao-secundario">
+            Cancelar
+        </a>
+
+    </form>
+
+</div>
+
+{% endblock %}

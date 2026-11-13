@@ -1,0 +1,104 @@
+{% extends 'iern/base.html' %}
+
+{% block title %}Reservas - Room Workflow{% endblock %}
+{% block page_title %}Reservas{% endblock %}
+
+{% block content %}
+
+<div class="pagina-cabecalho">
+    <div>
+        <h1>Reservas</h1>
+        <p>Visualize todas as reservas realizadas no sistema.</p>
+    </div>
+
+    <a href="{% url 'reserva_add' %}" class="botao-principal">
+        + Nova reserva
+    </a>
+</div>
+
+<div class="filtros-container">
+
+    <form method="GET" class="filtros-form">
+
+        <div class="campo-formulario">
+            <label for="data">Data</label>
+            <input type="date" name="data" id="data"
+                   value="{{ request.GET.data }}">
+        </div>
+
+        <div class="campo-formulario">
+            <label for="sala">Sala</label>
+
+            <select name="sala" id="sala">
+                <option value="">Todas as salas</option>
+
+                {% for sala in salas %}
+                    <option value="{{ sala.pk }}"
+                        {% if request.GET.sala == sala.pk|stringformat:"s" %}
+                            selected
+                        {% endif %}>
+                        {{ sala.nome }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit" class="botao-principal">
+            Filtrar
+        </button>
+
+    </form>
+
+</div>
+
+<div class="tabela-container">
+
+    <table>
+
+        <thead>
+            <tr>
+                <th>Data</th>
+                <th>Horário</th>
+                <th>Sala</th>
+                <th>Usuário</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for reserva in reservas %}
+
+            <tr>
+                <td>{{ reserva.data|date:"d/m/Y" }}</td>
+
+                <td>{{ reserva.get_horario_inicio_display }}</td>
+
+                <td>{{ reserva.sala.nome }}</td>
+
+                <td>{{ reserva.usuario.username }}</td>
+
+                <td>
+                    {% if reserva.cancelada %}
+                        <span class="status cancelada">Cancelada</span>
+                    {% else %}
+                        <span class="status reservada">Reservada</span>
+                    {% endif %}
+                </td>
+            </tr>
+
+            {% empty %}
+
+            <tr>
+                <td colspan="5">Nenhuma reserva encontrada.</td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,122 @@
+{% extends 'iern/base.html' %}
+
+{% block title %}{{ sala.nome }} - Room Workflow{% endblock %}
+{% block page_title %}Detalhes da sala{% endblock %}
+
+{% block content %}
+
+<div class="pagina-cabecalho">
+    <div>
+        <h1>{{ sala.nome }}</h1>
+        <p>Consulte os horários e a disponibilidade desta sala.</p>
+    </div>
+
+    <a href="{% url 'sala_list' %}" class="botao-secundario">
+        Voltar
+    </a>
+</div>
+
+<div class="detalhes-sala">
+
+    <div class="card-detalhes">
+
+        <h2>Informações da sala</h2>
+
+        <p><strong>Nome:</strong> {{ sala.nome }}</p>
+
+        <p>
+            <strong>Descrição:</strong>
+            {{ sala.descricao|default:"Sem descrição cadastrada." }}
+        </p>
+
+        <p><strong>Capacidade:</strong> {{ sala.capacidade }} pessoas</p>
+
+        <p>
+            <strong>Acesso:</strong>
+            {% if sala.restrita %}
+                Restrito
+            {% else %}
+                Livre
+            {% endif %}
+        </p>
+
+    </div>
+
+    <div class="card-detalhes">
+
+        <h2>Consultar disponibilidade</h2>
+
+        <form method="GET">
+            <label for="data">Selecione uma data:</label>
+
+            <input
+                type="date"
+                name="data"
+                id="data"
+                value="{{ data_selecionada|date:'Y-m-d' }}"
+                required
+            >
+
+            <button type="submit" class="botao-principal">
+                Consultar
+            </button>
+        </form>
+
+    </div>
+
+</div>
+
+<div class="secao-dashboard">
+
+    <h2>Horários da sala</h2>
+
+    <div class="tabela-container">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Horário</th>
+                    <th>Status</th>
+                    <th>Reservado por</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in horarios %}
+                <tr>
+                    <td>{{ item.horario }}</td>
+
+                    <td>
+                        {% if item.reserva %}
+                            <span class="status reservada">Reservada</span>
+                        {% else %}
+                            <span class="status disponivel">Disponível</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if item.reserva %}
+                            {{ item.reserva.usuario.username }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3">Nenhum horário encontrado.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+
+    <a href="{% url 'reserva_add' %}?sala={{ sala.pk }}"
+       class="botao-principal">
+        Fazer reserva
+    </a>
+
+</div>
+
+{% endblock %}

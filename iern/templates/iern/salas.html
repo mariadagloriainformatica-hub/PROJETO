@@ -1,14 +1,54 @@
-{% extends 'reservas/base.html' %}
+{% extends 'iern/base.html' %}
+
+{% block title %}Salas - Room Workflow{% endblock %}
+{% block page_title %}Salas{% endblock %}
 
 {% block content %}
-<h1>Salas</h1>
-<p>Visualize e reserve as salas disponíveis no campus</p>
 
-<div class="grid-salas">
-    {% for sala in salas %}
-        <a href="{% url 'detalhe_sala' sala.id %}" class="card-sala">
-            {{ sala.nome|upper }}
+<div class="pagina-cabecalho">
+    <div>
+        <h1>Salas</h1>
+        <p>Visualize e consulte os espaços disponíveis.</p>
+    </div>
+
+    {% if request.user.perfilusuario.tipo == 'DIRECAO' or request.user.perfilusuario.tipo == 'ADM' %}
+        <a href="{% url 'sala_add' %}" class="botao-principal">
+            + Cadastrar sala
         </a>
-    {% endfor %}
+    {% endif %}
 </div>
+
+<div class="grade-salas">
+
+    {% for sala in salas %}
+
+    <a href="{% url 'sala_detail' sala.pk %}" class="card-sala">
+
+        <div class="sala-icone">▦</div>
+
+        <h3>{{ sala.nome }}</h3>
+
+        <p>{{ sala.descricao|default:"Sem descrição cadastrada." }}</p>
+
+        <span class="sala-capacidade">
+            Capacidade: {{ sala.capacidade }} pessoas
+        </span>
+
+        {% if sala.restrita %}
+            <span class="status restrita">Sala restrita</span>
+        {% else %}
+            <span class="status disponivel">Acesso livre</span>
+        {% endif %}
+
+    </a>
+
+    {% empty %}
+
+    <p>Nenhuma sala cadastrada.</p>
+
+    {% endfor %}
+
+</div>
+
 {% endblock %}
+

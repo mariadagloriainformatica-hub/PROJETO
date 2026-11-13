@@ -1,0 +1,146 @@
+{% extends 'iern/base.html' %}
+
+{% block title %}Configurações - Room Workflow{% endblock %}
+{% block page_title %}Configurações{% endblock %}
+
+{% block content %}
+
+<div class="pagina-cabecalho">
+    <div>
+        <h1>Configurações</h1>
+        <p>Gerencie as informações e preferências da sua conta.</p>
+    </div>
+</div>
+
+<div class="configuracoes-container">
+
+    <section class="card-configuracoes">
+
+        <h2>Perfil</h2>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <input type="hidden" name="acao" value="perfil">
+
+            <div class="campo-formulario">
+                <label for="nome">Nome</label>
+
+                <input
+                    type="text"
+                    id="nome"
+                    name="nome"
+                    value="{{ request.user.first_name }}"
+                >
+            </div>
+
+            <div class="campo-formulario">
+                <label for="sobrenome">Sobrenome</label>
+
+                <input
+                    type="text"
+                    id="sobrenome"
+                    name="sobrenome"
+                    value="{{ request.user.last_name }}"
+                >
+            </div>
+
+            <div class="campo-formulario">
+                <label for="email">E-mail</label>
+
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    value="{{ request.user.email }}"
+                >
+            </div>
+
+            <button type="submit" class="botao-principal">
+                Salvar perfil
+            </button>
+
+        </form>
+
+    </section>
+
+    <section class="card-configuracoes">
+
+        <h2>Preferências</h2>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <input type="hidden" name="acao" value="preferencias">
+
+            <div class="campo-checkbox">
+                <label>
+                    <input
+                        type="checkbox"
+                        name="notif_email"
+                        {% if perfil.notif_email %}checked{% endif %}
+                    >
+                    Notificações por e-mail
+                </label>
+            </div>
+
+            <div class="campo-checkbox">
+                <label>
+                    <input
+                        type="checkbox"
+                        name="notif_sistema"
+                        {% if perfil.notif_sistema %}checked{% endif %}
+                    >
+                    Notificações no sistema
+                </label>
+            </div>
+
+            <button type="submit" class="botao-principal">
+                Salvar preferências
+            </button>
+
+        </form>
+
+    </section>
+
+    <section class="card-configuracoes">
+
+        <h2>Alterar senha</h2>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <input type="hidden" name="acao" value="senha">
+
+            <div class="campo-formulario">
+                <label for="senha_atual">Senha atual</label>
+                <input type="password" id="senha_atual"
+                       name="senha_atual" required>
+            </div>
+
+            <div class="campo-formulario">
+                <label for="nova_senha">Nova senha</label>
+                <input type="password" id="nova_senha"
+                       name="nova_senha" required>
+            </div>
+
+            <div class="campo-formulario">
+                <label for="confirmar_senha">Confirmar nova senha</label>
+                <input type="password" id="confirmar_senha"
+                       name="confirmar_senha" required>
+            </div>
+
+            <button type="submit" class="botao-principal">
+                Alterar senha
+            </button>
+
+        </form>
+
+    </section>
+
+</div>
+
+{% endblock %}

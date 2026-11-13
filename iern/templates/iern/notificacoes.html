@@ -1,0 +1,70 @@
+{% extends 'iern/base.html' %}
+
+{% block title %}Notificações - Room Workflow{% endblock %}
+{% block page_title %}Notificações{% endblock %}
+
+{% block content %}
+
+<div class="pagina-cabecalho">
+    <div>
+        <h1>Notificações</h1>
+        <p>Acompanhe os avisos e atualizações das suas reservas.</p>
+    </div>
+</div>
+
+<div class="lista-notificacoes">
+
+    {% for notificacao in notificacoes %}
+
+    <div class="card-notificacao {% if not notificacao.lida %}nao-lida{% endif %}">
+
+        <div class="notificacao-icone">
+            ♢
+        </div>
+
+        <div class="notificacao-conteudo">
+
+            {% if notificacao.remetente %}
+                <h3>{{ notificacao.remetente.username }}</h3>
+            {% else %}
+                <h3>Room Workflow</h3>
+            {% endif %}
+
+            <p>{{ notificacao.mensagem }}</p>
+
+            <small>
+                {{ notificacao.data_criacao|date:"d/m/Y H:i" }}
+            </small>
+
+        </div>
+
+        <div class="notificacao-acoes">
+
+            {% if not notificacao.lida %}
+                <form method="POST"
+                      action="{% url 'notificacao_ler' notificacao.pk %}">
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="botao-secundario">
+                        Marcar como lida
+                    </button>
+
+                </form>
+            {% else %}
+                <span class="status disponivel">Lida</span>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    {% empty %}
+
+    <p>Você não possui notificações.</p>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

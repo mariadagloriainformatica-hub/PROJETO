@@ -1,0 +1,87 @@
+{% extends 'iern/base.html' %}
+
+{% block title %}Minhas Reservas - Room Workflow{% endblock %}
+{% block page_title %}Minhas Reservas{% endblock %}
+
+{% block content %}
+
+<div class="pagina-cabecalho">
+    <div>
+        <h1>Minhas reservas</h1>
+        <p>Visualize e acompanhe suas reservas.</p>
+    </div>
+
+    <a href="{% url 'reserva_add' %}" class="botao-principal">
+        + Nova reserva
+    </a>
+</div>
+
+<div class="tabela-container">
+
+    <table>
+
+        <thead>
+            <tr>
+                <th>Data</th>
+                <th>Horário</th>
+                <th>Local</th>
+                <th>Status</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for reserva in reservas %}
+
+            <tr>
+
+                <td>{{ reserva.data|date:"d/m/Y" }}</td>
+
+                <td>{{ reserva.get_horario_inicio_display }}</td>
+
+                <td>{{ reserva.sala.nome }}</td>
+
+                <td>
+                    {% if reserva.cancelada %}
+                        <span class="status cancelada">Cancelada</span>
+                    {% else %}
+                        <span class="status reservada">Reservada</span>
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% if not reserva.cancelada %}
+                        <form method="POST"
+                              action="{% url 'reserva_cancelar' reserva.pk %}"
+                              onsubmit="return confirm('Deseja realmente cancelar esta reserva?');">
+
+                            {% csrf_token %}
+
+                            <button type="submit" class="botao-excluir">
+                                Cancelar
+                            </button>
+
+                        </form>
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+
+            </tr>
+
+            {% empty %}
+
+            <tr>
+                <td colspan="5">Você ainda não possui reservas.</td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endblock %}

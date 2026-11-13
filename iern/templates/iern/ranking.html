@@ -1,0 +1,89 @@
+{% extends 'iern/base.html' %}
+
+{% block title %}Ranking - Room Workflow{% endblock %}
+{% block page_title %}Ranking{% endblock %}
+
+{% block content %}
+
+<div class="pagina-cabecalho">
+    <div>
+        <h1>Ranking de reservas</h1>
+        <p>Confira os professores que mais realizaram reservas.</p>
+    </div>
+</div>
+
+<div class="filtros-container">
+
+    <form method="GET" class="filtros-form">
+
+        <div class="campo-formulario">
+            <label for="periodo">Período</label>
+
+            <select name="periodo" id="periodo">
+
+                <option value="mes"
+                    {% if periodo == 'mes' %}selected{% endif %}>
+                    Este mês
+                </option>
+
+                <option value="semana"
+                    {% if periodo == 'semana' %}selected{% endif %}>
+                    Esta semana
+                </option>
+
+                <option value="ano"
+                    {% if periodo == 'ano' %}selected{% endif %}>
+                    Este ano
+                </option>
+
+            </select>
+        </div>
+
+        <button type="submit" class="botao-principal">
+            Consultar
+        </button>
+
+    </form>
+
+</div>
+
+<div class="ranking-container">
+
+    {% for professor in ranking %}
+
+    <div class="card-ranking">
+
+        <div class="ranking-posicao">
+            {{ forloop.counter }}º
+        </div>
+
+        <div class="ranking-informacoes">
+
+            <h3>{{ professor.usuario__username }}</h3>
+
+            <p>
+                {{ professor.total_reservas }} reservas realizadas
+            </p>
+
+        </div>
+
+        {% if forloop.counter == 1 %}
+            <span class="medalha">🥇</span>
+        {% elif forloop.counter == 2 %}
+            <span class="medalha">🥈</span>
+        {% elif forloop.counter == 3 %}
+            <span class="medalha">🥉</span>
+        {% endif %}
+
+    </div>
+
+    {% empty %}
+
+    <p>Nenhum dado disponível para o ranking.</p>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}
+

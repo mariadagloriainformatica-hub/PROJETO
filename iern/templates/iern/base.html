@@ -1,100 +1,91 @@
-
 {% load static %}
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}IERN Room Workflow{% endblock %}</title>
+
+    <title>Room Workflow - IERN</title>
+
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
+
 <body>
 
     <div class="layout">
 
-        <!-- MENU LATERAL -->
         <aside class="sidebar">
 
-            <div class="brand">
-                <div class="brand-icon">
-                    <span>▦</span>
-                    <span class="brand-door">▯</span>
-                </div>
+            <div class="sidebar-logo">
                 <h2>IERN</h2>
-                <p>Room Workflow</p>
+                <span>Room Workflow</span>
             </div>
 
             <nav class="sidebar-menu">
 
-                <a href="{% url 'dashboard' %}"
-                   class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
-                    <span class="menu-icon">⌂</span>
-                    Dashboard
+                <a href="{% url 'dashboard' %}">
+                    <span>⌂</span> Dashboard
                 </a>
 
-                <a href="{% url 'salas' %}"
-                   class="{% if request.resolver_match.url_name == 'salas' %}active{% endif %}">
-                    <span class="menu-icon">▱</span>
-                    Salas
+                <a href="{% url 'sala_list' %}">
+                    <span>▦</span> Salas
                 </a>
 
-                <a href="{% url 'reservas_geral' %}"
-                   class="{% if request.resolver_match.url_name == 'reservas_geral' %}active{% endif %}">
-                    <span class="menu-icon">▦</span>
-                    Reservas
+                <a href="{% url 'reserva_list' %}">
+                    <span>▤</span> Reservas
                 </a>
 
-                <a href="{% url 'notificacoes' %}"
-                   class="{% if request.resolver_match.url_name == 'notificacoes' %}active{% endif %}">
-                    <span class="menu-icon">♧</span>
-                    Notificações
-
-                    {% if notificacoes_count %}
-                        <span class="notification-badge">
-                            {{ notificacoes_count }}
-                        </span>
-                    {% endif %}
+                <a href="{% url 'minhas_reservas' %}">
+                    <span>▣</span> Minhas Reservas
                 </a>
 
-                <a href="{% url 'ranking' %}"
-                   class="{% if request.resolver_match.url_name == 'ranking' %}active{% endif %}">
-                    <span class="menu-icon">▥</span>
-                    Ranking
+                <a href="{% url 'notificacoes' %}">
+                    <span>♢</span> Notificações
                 </a>
 
-                <a href="{% url 'configuracoes' %}"
-                   class="{% if request.resolver_match.url_name == 'configuracoes' %}active{% endif %}">
-                    <span class="menu-icon">⚙</span>
-                    Configurações
+                <a href="{% url 'ranking' %}">
+                    <span>★</span> Ranking
                 </a>
+
+                <a href="{% url 'configuracoes' %}">
+                    <span>⚙</span> Configurações
+                </a>
+
+                {% if request.user.perfilusuario.tipo == 'DIRECAO' or request.user.perfilusuario.tipo == 'ADM' %}
+                    <a href="{% url 'direcao_list' %}">
+                        <span>♙</span> Direção
+                    </a>
+                {% endif %}
 
             </nav>
+
+            <div class="sidebar-rodape">
+                <a href="{% url 'logout' %}">
+                    ↪ Sair
+                </a>
+            </div>
+
         </aside>
 
-        <!-- ÁREA PRINCIPAL -->
-        <div class="content-area">
+        <main class="main-content">
 
             <header class="topbar">
-                <div class="user-area">
-                    <span>Usuário</span>
-                    <span class="user-icon">●</span>
+                <div>
+                    <h2>{% block page_title %}Room Workflow{% endblock %}</h2>
+                </div>
 
-                    <span class="username">
-                        {{ request.user.username }}
+                <div class="usuario-info">
+                    <span>
+                        {{ request.user.get_full_name|default:request.user.username }}
                     </span>
-
-                    <a href="{% url 'logout' %}" class="logout-button"
-                       title="Sair do sistema">
-                        ⇥
-                    </a>
                 </div>
             </header>
 
-            <main class="main-content">
+            <section class="conteudo">
 
                 {% if messages %}
                     {% for message in messages %}
-                        <div class="alert">
+                        <div class="mensagem {{ message.tags }}">
                             {{ message }}
                         </div>
                     {% endfor %}
@@ -103,10 +94,13 @@
                 {% block content %}
                 {% endblock %}
 
-            </main>
-        </div>
+            </section>
+
+        </main>
 
     </div>
+
+    <script src="{% static 'iern/js/app.js' %}"></script>
 
 </body>
 </html>
