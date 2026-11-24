@@ -1,84 +1,67 @@
 
-{% load static %}
-<html>
-<head>
-    <title>IERN - Excluir Membro da Direção</title>
+{% extends 'iern/base.html' %}
 
-    <link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/bootstrap/3.2.0/css/bootstrap.min.css">
-    <link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/bootstrap/3.2.0/css/bootstrap-theme.min.css">
-    <link rel="stylesheet" href="{% static 'css/iern.css' %}">
-</head>
+{% block title %}Excluir Membro - Room Workflow{% endblock %}
+{% block page_title %}Excluir membro da direção{% endblock %}
 
-<body>
-<div class="layout">
+{% block content %}
 
-    <!-- Menu lateral -->
-    <aside class="sidebar">
-        <div class="sidebar-header">
-            <h2>
-                <a href="{% url 'index' %}" class="btn-home">
-                    Sistema do IERN
-                </a>
-            </h2>
+<div class="pagina-cabecalho">
+    <div>
+        <h1>Excluir membro da direção</h1>
+        <p>Confirme se deseja realmente excluir este cadastro.</p>
+    </div>
+</div>
+
+<div class="confirmacao-container">
+
+    <div class="icone-confirmacao">
+        <span>!</span>
+    </div>
+
+    <h1>Confirmar exclusão</h1>
+
+    <p>
+        Você tem certeza de que deseja excluir o seguinte membro da direção?
+    </p>
+
+    <div class="card-detalhes">
+
+        <h2>{{ membro.nome }}</h2>
+
+        <p>
+            <strong>Cargo:</strong>
+            {{ membro.cargo }}
+        </p>
+
+        <p>
+            <strong>E-mail:</strong>
+            {{ membro.email|default:"Não informado" }}
+        </p>
+
+    </div>
+
+    <p class="texto-secundario">
+        Esta ação pode ser irreversível. Verifique os dados antes de continuar.
+    </p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="col-acoes">
+
+            <button type="submit" class="botao-perigo">
+                Confirmar exclusão
+            </button>
+
+            <a href="{% url 'direcao_list' %}" class="botao-secundario">
+                Cancelar
+            </a>
+
         </div>
 
-        <nav class="sidebar-menu">
-            <a href="#">Gerenciar Professores</a>
-            <a href="#">Gerenciar Salas</a>
-            <a href="#">Reservas de Salas</a>
-        </nav>
-    </aside>
-
-    <!-- Área central -->
-    <main class="main">
-        <div class="content container">
-            <div class="row">
-                <div class="col-md-8 col-md-offset-2">
-
-                    <!-- Painel de confirmação -->
-                    <div class="panel panel-danger">
-
-                        <div class="panel-heading">
-                            <h3 class="panel-title">Confirmar Exclusão</h3>
-                        </div>
-
-                        <div class="panel-body">
-
-                            <p>
-                                Você tem certeza que deseja excluir o membro da direção?
-                            </p>
-
-                            <h4>
-                                {{ membro.nome }} – Cargo: {{ membro.cargo }}
-                            </h4>
-
-                            <p>
-                                <strong>Esta ação não pode ser desfeita!</strong>
-                            </p>
-
-                            <form method="POST" action="">
-                                {% csrf_token %}
-
-                                <button type="submit" class="btn btn-danger btn-lg">
-                                    Excluir Membro
-                                </button>
-
-                                <a href="{% url 'direcao_list' %}"
-                                   class="btn btn-warning btn-lg pull-right"
-                                   style="font-weight: bold;">
-                                    ⬅ Cancelar
-                                </a>
-
-                            </form>
-
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-        </div>
-    </main>
+    </form>
 
 </div>
-</body>
-</html>
+
+{% endblock %}

@@ -34,7 +34,7 @@ urlpatterns = [
     # RESERVAS
     path('reservas/', views.reservas_geral, name='reservas_geral'),
     path('reservas/nova/', views.reserva_add, name='reserva_add'),
-    path('minhas-reservas/', views.minhas_reservas, name='minhas_reservas'),
+    path('minhas_reservas/', views.minhas_reservas, name='minhas_reservas'),
     path('reservas/cancelar/<int:pk>/', views.reserva_cancelar, name='reserva_cancelar'),
     path('historico/', views.historico, name='historico'),
 

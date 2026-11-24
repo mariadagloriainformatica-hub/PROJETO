@@ -1,6 +1,7 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="pt-br">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -15,8 +16,8 @@
     <div class="layout">
 
         <aside class="sidebar">
-
             <div class="sidebar-logo">
+                <img src="{% static 'img/logo.png' %}" alt="Logo IERN">
                 <h2>IERN</h2>
                 <span>Room Workflow</span>
             </div>
@@ -27,11 +28,11 @@
                     <span>⌂</span> Dashboard
                 </a>
 
-                <a href="{% url 'sala_list' %}">
+                <a href="{% url 'salas' %}">
                     <span>▦</span> Salas
                 </a>
 
-                <a href="{% url 'reserva_list' %}">
+                <a href="{% url 'reservas_geral' %}">
                     <span>▤</span> Reservas
                 </a>
 
@@ -52,15 +53,15 @@
                 </a>
 
                 {% if request.user.perfilusuario.tipo == 'DIRECAO' or request.user.perfilusuario.tipo == 'ADM' %}
-                    <a href="{% url 'direcao_list' %}">
-                        <span>♙</span> Direção
-                    </a>
+                <a href="{% url 'direcao_list' %}">
+                    <span>♙</span> Direção
+                </a>
                 {% endif %}
 
             </nav>
 
             <div class="sidebar-rodape">
-                <a href="{% url 'logout' %}">
+                <a href="{% url 'login' %}">
                     ↪ Sair
                 </a>
             </div>
@@ -84,11 +85,11 @@
             <section class="conteudo">
 
                 {% if messages %}
-                    {% for message in messages %}
-                        <div class="mensagem {{ message.tags }}">
-                            {{ message }}
-                        </div>
-                    {% endfor %}
+                {% for message in messages %}
+                <div class="mensagem {{ message.tags }}">
+                    {{ message }}
+                </div>
+                {% endfor %}
                 {% endif %}
 
                 {% block content %}
@@ -103,4 +104,5 @@
     <script src="{% static 'iern/js/app.js' %}"></script>
 
 </body>
+
 </html>

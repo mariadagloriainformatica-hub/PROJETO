@@ -1,123 +1,102 @@
 
-{% load static %}
-<html>
-<head>
-    <title>IERN - Visualizar Direção</title>
+{% extends 'iern/base.html' %}
 
-    <link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/bootstrap/3.2.0/css/bootstrap.min.css">
-    <link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/bootstrap/3.2.0/css/bootstrap-theme.min.css">
-    <link rel="stylesheet" href="{% static 'css/iern.css' %}">
-</head>
+{% block title %}Visualizar Direção - Room Workflow{% endblock %}
+{% block page_title %}Informações do membro{% endblock %}
 
-<body>
-<div class="layout">
+{% block content %}
 
-    <!-- Menu lateral -->
-    <aside class="sidebar">
-        <div class="sidebar-header">
-            <h2>
-                <a href="{% url 'index' %}" class="btn-home">
-                    Sistema do IERN
-                </a>
-            </h2>
-        </div>
+<div class="pagina-cabecalho">
+    <div>
+        <h1>Informações do membro da direção</h1>
+        <p>Consulte os dados pessoais e profissionais do membro.</p>
+    </div>
 
-        <nav class="sidebar-menu">
-            <a href="#">Gerenciar Professores</a>
-            <a href="#">Gerenciar Salas</a>
-            <a href="#">Reservas de Salas</a>
-        </nav>
-    </aside>
+    <a href="{% url 'direcao_list' %}" class="botao-secundario">
+        Voltar
+    </a>
+</div>
 
-    <!-- Área central -->
-    <main class="main">
-        <div class="content container">
-            <div class="row">
-                <div class="col-md-10 col-md-offset-1">
+<div class="card-detalhes">
 
-                    <!-- Cabeçalho -->
-                    <div class="page-header clearfix">
-                        <h2 class="pull-left">Informações do Membro da Direção</h2>
+    <h2>{{ membro.nome }}</h2>
+    <p><strong>Cargo:</strong> {{ membro.cargo }}</p>
 
-                        <a href="{% url 'direcao_list' %}"
-                           class="btn btn-warning btn-lg pull-right"
-                           style="font-weight: bold;">
-                            ⬅ Voltar
-                        </a>
-                    </div>
+    <hr>
 
-                    <!-- Card de informações -->
-                    <div class="panel panel-default">
+    <h2>Dados pessoais</h2>
 
-                        <div class="panel-heading">
-                            <strong>{{ membro.nome }}</strong> – {{ membro.cargo }}
-                        </div>
+    <table>
+        <tbody>
+            <tr>
+                <th>Nome:</th>
+                <td>{{ membro.nome }}</td>
+            </tr>
 
-                        <div class="panel-body">
+            <tr>
+                <th>CPF:</th>
+                <td>{{ membro.cpf }}</td>
+            </tr>
 
-                            <h4 class="text-primary">Dados Pessoais</h4>
+            <tr>
+                <th>Telefone:</th>
+                <td>{{ membro.telefone|default:"Não informado" }}</td>
+            </tr>
 
-                            <table class="table table-striped">
-                                <tr>
-                                    <th>Nome:</th>
-                                    <td>{{ membro.nome }}</td>
-                                </tr>
+            <tr>
+                <th>E-mail:</th>
+                <td>{{ membro.email|default:"Não informado" }}</td>
+            </tr>
 
-                                <tr>
-                                    <th>CPF:</th>
-                                    <td>{{ membro.cpf }}</td>
-                                </tr>
+            <tr>
+                <th>Data de nascimento:</th>
+                <td>{{ membro.data_de_nascimento|date:"d/m/Y"|default:"Não informado" }}</td>
+            </tr>
 
-                                <tr>
-                                    <th>Telefone:</th>
-                                    <td>{{ membro.telefone|default:"Não informado" }}</td>
-                                </tr>
+            <tr>
+                <th>Endereço:</th>
+                <td>{{ membro.endereco|default:"Não informado" }}</td>
+            </tr>
+        </tbody>
+    </table>
 
-                                <tr>
-                                    <th>E-mail:</th>
-                                    <td>{{ membro.email }}</td>
-                                </tr>
+    <hr>
 
-                                <tr>
-                                    <th>Data de Nascimento:</th>
-                                    <td>{{ membro.data_de_nascimento|date:"d/m/Y" }}</td>
-                                </tr>
+    <h2>Dados profissionais</h2>
 
-                                <tr>
-                                    <th>Endereço:</th>
-                                    <td>{{ membro.endereco|default:"Não informado" }}</td>
-                                </tr>
-                            </table>
+    <table>
+        <tbody>
+            <tr>
+                <th>Cargo:</th>
+                <td>{{ membro.cargo }}</td>
+            </tr>
 
-                            <hr>
+            <tr>
+                <th>Setor:</th>
+                <td>{{ membro.setor|default:"Não informado" }}</td>
+            </tr>
 
-                            <h4 class="text-primary">Dados Profissionais</h4>
+            <tr>
+                <th>Data de ingresso:</th>
+                <td>{{ membro.data_ingresso|date:"d/m/Y"|default:"Não informado" }}</td>
+            </tr>
+        </tbody>
+    </table>
 
-                            <table class="table table-striped">
-                                <tr>
-                                    <th>Cargo:</th>
-                                    <td>{{ membro.cargo }}</td>
-                                </tr>
+    <hr>
 
-                                <tr>
-                                    <th>Setor:</th>
-                                    <td>{{ membro.setor|default:"Não informado" }}</td>
-                                </tr>
+    <div class="col-acoes">
+        <a href="{% url 'direcao_edit' pk=membro.pk %}"
+           class="botao-secundario">
+            Editar informações
+        </a>
 
-                                <tr>
-                                    <th>Data de Ingresso:</th>
-                                    <td>{{ membro.data_ingresso|date:"d/m/Y" }}</td>
-                                </tr>
-                            </table>
-
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-        </div>
-    </main>
+        <a href="{% url 'direcao_list' %}"
+           class="botao-secundario">
+            Voltar à lista
+        </a>
+    </div>
 
 </div>
-</body>
-</html>
+
+{% endblock %}

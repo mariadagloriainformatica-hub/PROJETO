@@ -1,96 +1,73 @@
 
-{% load static %}
-<html>
-<head>
-    <title>IERN - Gerenciar Direção</title>
+{% extends 'iern/base.html' %}
 
-    <link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/bootstrap/3.2.0/css/bootstrap.min.css">
-    <link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/bootstrap/3.2.0/css/bootstrap-theme.min.css">
-    <link rel="stylesheet" href="{% static 'css/iern.css' %}">
-</head>
+{% block title %}Gerenciar Direção - Room Workflow{% endblock %}
+{% block page_title %}Gerenciar Direção{% endblock %}
 
-<body>
-<div class="layout">
+{% block content %}
 
-    <!-- Menu lateral -->
-    <aside class="sidebar">
-        <div class="sidebar-header">
-            <h2>
-                <a href="{% url 'index' %}" class="btn-home">
-                    Sistema do IERN
-                </a>
-            </h2>
-        </div>
+<div class="pagina-cabecalho">
+    <div>
+        <h1>Lista da Direção</h1>
+        <p>Gerencie os membros cadastrados na direção.</p>
+    </div>
 
-        <nav class="sidebar-menu">
-            <a href="#">Gerenciar Professores</a>
-            <a href="#">Gerenciar Direção</a>
-            <a href="#">Gerenciar Salas</a>
-            <a href="#">Reservas de Salas</a>
-        </nav>
-    </aside>
+    <a href="{% url 'direcao_add' %}" class="botao-principal">
+        + Adicionar membro
+    </a>
+</div>
 
-    <!-- Área central -->
-    <main class="main">
-        <div class="content container">
-            <div class="row">
-                <div class="col-md-12">
+<div class="tabela-container">
 
-                    <!-- Cabeçalho da página -->
-                    <div class="page-header clearfix">
-                        <h2 class="pull-left">Lista da Direção</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Nome</th>
+                <th>CPF</th>
+                <th>E-mail</th>
+                <th>Telefone</th>
+                <th>Cargo</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
 
-                        <!-- Botão adicionar membro -->
-                        <a href="#" class="btn btn-success pull-right">
-                            + Adicionar Membro
-                        </a>
-                    </div>
+        <tbody>
+            {% for membro in direcao %}
+            <tr>
+                <td>{{ membro.nome }}</td>
+                <td>{{ membro.cpf }}</td>
+                <td>{{ membro.email }}</td>
+                <td>{{ membro.telefone }}</td>
+                <td>{{ membro.cargo }}</td>
 
-                    <!-- Tabela -->
-                    <table class="tabela-direcao">
-                        <thead>
-                            <tr>
-                                <th>Nome</th>
-                                <th>CPF</th>
-                                <th>E-mail</th>
-                                <th>Telefone</th>
-                                <th>Cargo</th>
-                                <th>Ações</th>
-                            </tr>
-                        </thead>
+                <td class="col-acoes">
+                    <a href="{% url 'direcao_visu' pk=membro.pk %}"
+                       class="botao-secundario">
+                        Visualizar
+                    </a>
 
-                        <tbody>
-                            {% for membro in direcao %}
-                            <tr>
-                                <td>{{ membro.nome }}</td>
-                                <td>{{ membro.cpf }}</td>
-                                <td>{{ membro.email }}</td>
-                                <td>{{ membro.telefone }}</td>
-                                <td>{{ membro.cargo }}</td>
+                    <a href="{% url 'direcao_edit' pk=membro.pk %}"
+                       class="botao-secundario">
+                        Editar
+                    </a>
 
-                                <td class="col-acoes">
-                                    <a href="{% url 'direcao_visu' pk=direcao.pk %}" class="btn btn-info">Visualizar</a>
-                                    <a href="{% url 'direcao_add' %}" class="btn btn-success pull-right">
-                                    <a href="{% url ' direcao_edit' pk=direcao.pk %}" class="btn btn-warning">Editar</a>
-                                    <a href="{% url 'direcao_delete' pk=direcao.pk %}" class="btn btn-danger">Excluir</a>
-                                </td>
-                            </tr>
+                    <a href="{% url 'direcao_delete' pk=membro.pk %}"
+                       class="botao-perigo">
+                        Excluir
+                    </a>
+                </td>
+            </tr>
 
-                            {% empty %}
-                            <tr>
-                                <td colspan="6" class="text-center">
-                                    Nenhum membro da direção cadastrado.
-                                </td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-
-                </div>
-            </div>
-        </div>
-    </main>
+            {% empty %}
+            <tr>
+                <td colspan="6">
+                    Nenhum membro da direção cadastrado.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
 
 </div>
-</body>
-</html>
+
+{% endblock %}

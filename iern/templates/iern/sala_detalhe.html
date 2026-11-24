@@ -1,3 +1,4 @@
+
 {% extends 'iern/base.html' %}
 
 {% block title %}{{ sala.nome }} - Room Workflow{% endblock %}
@@ -11,9 +12,7 @@
         <p>Consulte os horários e a disponibilidade desta sala.</p>
     </div>
 
-    <a href="{% url 'sala_list' %}" class="botao-secundario">
-        Voltar
-    </a>
+    <a href="{% url 'salas' %}" class="botao-secundario">Voltar para salas</a>
 </div>
 
 <div class="detalhes-sala">
@@ -29,14 +28,20 @@
             {{ sala.descricao|default:"Sem descrição cadastrada." }}
         </p>
 
-        <p><strong>Capacidade:</strong> {{ sala.capacidade }} pessoas</p>
+        <p>
+            <strong>Capacidade:</strong>
+            {{ sala.capacidade }} pessoas
+        </p>
 
         <p>
             <strong>Acesso:</strong>
+
             {% if sala.restrita %}
-                Restrito
+                <span class="status reservada">Restrito</span>
+                <small>O uso desta sala depende de autorização.</small>
             {% else %}
-                Livre
+                <span class="status disponivel">Livre</span>
+                <small>Disponível para reservas.</small>
             {% endif %}
         </p>
 
@@ -70,6 +75,11 @@
 
     <h2>Horários da sala</h2>
 
+    <p class="texto-secundario">
+        Disponibilidade para:
+        <strong>{{ data_selecionada|date:"d/m/Y" }}</strong>
+    </p>
+
     <div class="tabela-container">
 
         <table>
@@ -96,12 +106,13 @@
 
                     <td>
                         {% if item.reserva %}
-                            {{ item.reserva.usuario.username }}
+                            {{ item.reserva.usuario.get_full_name|default:item.reserva.usuario.username }}
                         {% else %}
                             -
                         {% endif %}
                     </td>
                 </tr>
+
                 {% empty %}
                 <tr>
                     <td colspan="3">Nenhum horário encontrado.</td>
@@ -114,7 +125,7 @@
 
     <a href="{% url 'reserva_add' %}?sala={{ sala.pk }}"
        class="botao-principal">
-        Fazer reserva
+        Fazer reserva nesta sala
     </a>
 
 </div>

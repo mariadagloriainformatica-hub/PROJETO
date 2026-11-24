@@ -3,6 +3,7 @@
    ========================================= */
 
 :root {
+    --nav-fundo: #0f0030;
     --azul-escuro: #142d4e;
     --azul: #245b91;
     --azul-claro: #eaf2fb;
@@ -194,8 +195,8 @@ img {
     width: 250px;
     height: 100vh;
     padding: 25px 15px;
-    color: white;
-    background: var(--azul-escuro);
+    color: rgb(109, 27, 240);
+    background: var(--nav-fundo);
     z-index: 100;
 }
 
@@ -206,6 +207,8 @@ img {
     font-size: 21px;
     font-weight: bold;
     color: white;
+    opacity: 50%;
+
 }
 
 .sidebar-menu {
@@ -222,18 +225,34 @@ img {
     border-radius: 8px;
     color: #dce8f5;
     transition: 0.2s;
+    background-color: rgb(90, 7, 222)
+}
+
+.sidebar-logo img {
+    width: 100px;
+    height: 100px;
+}
+
+.sidebar-logo h2 {
+    font-size: 20px;
+    margin-bottom: 0px;
+}
+
+.sidebar-logo span {
+    font-size: 20px;
+    margin-top: 0px;
 }
 
 .sidebar-menu a:hover,
 .sidebar-menu a.ativo {
     color: white;
-    background: #245b91;
+    background: rgb(132, 63, 241);
 }
 
 .sidebar-rodape {
     margin-top: auto;
     padding: 15px;
-    border-top: 1px solid rgba(255,255,255,0.15);
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
 }
 
 .sidebar-rodape a {
@@ -252,18 +271,48 @@ img {
     justify-content: space-between;
     min-height: 75px;
     padding: 15px 30px;
-    background: white;
+    background: linear-gradient(to right, #000000, #3533cd);
+    color: white;
     border-bottom: 1px solid var(--borda);
 }
 
 .usuario-info {
-    color: var(--texto-secundario);
+    color: white;
     font-size: 14px;
 }
 
 .conteudo {
     padding: 30px;
 }
+/*Dashboard*/
+
+
+.sidebar-logo-dash {
+    background:linear-gradient(to right, #2a0092 ,#3230f1);
+    margin: 0px;
+    padding: 100px;
+    display:flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    border-radius: 15px;
+}
+.sidebar-logo-dash img{
+    width: 400px;
+    height: 400px;
+    
+}
+.sidebar-logo-dash h2{
+    font-size: 70px;
+    color: white;
+}
+.sidebar-logo-dash span{
+    color: white;
+    font-size: 60px;
+
+}
+
+
 
 /* =========================================
    CABEÇALHOS E TÍTULOS
@@ -810,6 +859,7 @@ table tr:hover td {
    ========================================= */
 
 @media (max-width: 1100px) {
+
     .cards-resumo,
     .grade-salas {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -909,5 +959,447 @@ table tr:hover td {
 
     .filtros-form .campo-formulario {
         width: 100%;
+    }
+}
+
+/* =========================================
+   LOGIN - NOVA IDENTIDADE VISUAL
+   ========================================= */
+
+.login-body {
+    margin: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+    font-family: Arial, Helvetica, sans-serif;
+    color: white;
+    background: #090510;
+}
+
+.login-layout {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+}
+
+/* BARRA LATERAL */
+
+.login-sidebar {
+    width: 84px;
+    min-width: 84px;
+    min-height: 100vh;
+    background: #210044;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 55px 0 20px;
+    z-index: 10;
+}
+
+.login-sidebar-logo {
+    width: 100%;
+    height: 39px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    color: #a99abb;
+    font-size: 9px;
+    font-weight: bold;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-bottom: 12px;
+}
+
+.mini-logo {
+    font-size: 21px;
+}
+
+.login-sidebar-menu {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 19px;
+    width: 100%;
+    margin-top: 75px;
+}
+
+.login-sidebar-menu a {
+    width: 44px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    text-decoration: none;
+    font-size: 31px;
+    transition: 0.2s;
+}
+
+.login-sidebar-menu a:hover {
+    color: #c4a5ff;
+    transform: scale(1.12);
+}
+
+/* ÁREA PRINCIPAL */
+
+.login-main {
+    flex: 1;
+    min-width: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 45px 6%;
+    background: linear-gradient(110deg,
+            #080510 0%,
+            #1b1048 43%,
+            #5025d5 100%);
+}
+
+.login-content {
+    width: 100%;
+    max-width: 1050px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(330px, 380px);
+    align-items: center;
+    gap: 65px;
+}
+
+/* APRESENTAÇÃO */
+
+.login-apresentacao {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0;
+    background: transparent;
+    color: white;
+    text-align: left;
+}
+
+.login-identidade {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.login-logo-icone {
+    width: 95px;
+    height: 95px;
+}
+
+.login-logo-icone svg {
+    width: 100%;
+    height: 100%;
+}
+
+.login-identidade h1 {
+    font-size: 34px;
+    line-height: 1;
+    margin: 3px 0 0;
+    color: white;
+    font-weight: 800;
+}
+
+.login-identidade h2 {
+    font-size: 19px;
+    margin: 0;
+    color: white;
+    font-weight: bold;
+}
+
+.login-descricao {
+    width: 100%;
+    max-width: 510px;
+}
+
+.login-descricao h3 {
+    font-size: 23px;
+    line-height: 1.35;
+    font-weight: bold;
+    color: white;
+    margin-bottom: 28px;
+}
+
+.login-descricao p {
+    font-size: 15.5px;
+    line-height: 1.3;
+    color: #f0edf9;
+    margin-bottom: 19px;
+    text-align: justify;
+}
+
+/* PAINEL DE LOGIN */
+
+.login-painel {
+    width: 100%;
+    min-height: 480px;
+    box-sizing: border-box;
+    border-radius: 30px;
+    padding: 25px 24px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: linear-gradient(120deg,
+            rgba(205, 197, 221, 0.65),
+            rgba(237, 226, 255, 0.82));
+}
+
+/* ÍCONE DO USUÁRIO */
+
+.login-avatar {
+    width: 112px;
+    height: 112px;
+    min-height: 112px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #ffffff, #d0d0d0);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    margin-bottom: 40px;
+}
+
+.avatar-cabeca {
+    width: 37px;
+    height: 37px;
+    border-radius: 50%;
+    background: white;
+    margin-bottom: 5px;
+}
+
+.avatar-corpo {
+    width: 68px;
+    height: 34px;
+    border-radius: 40px 40px 12px 12px;
+    background: white;
+}
+
+/* FORMULÁRIO */
+
+.login-formulario {
+    width: 100%;
+    padding: 0;
+}
+
+.login-formulario form {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+.login-campo {
+    width: 100%;
+}
+
+.login-campo label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+}
+
+.login-campo input {
+    width: 100%;
+    height: 63px;
+    box-sizing: border-box;
+    padding: 0 25px;
+    border: none;
+    border-radius: 13px;
+    outline: none;
+    background: linear-gradient(180deg,
+            #ffffff,
+            #d1d1d1);
+    color: #333;
+    font-size: 16px;
+    transition: 0.2s;
+}
+
+.login-campo input:focus {
+    box-shadow: 0 0 0 3px rgba(85, 35, 190, 0.3);
+}
+
+.login-campo input::placeholder {
+    color: #666;
+}
+
+.login-botao {
+    width: 100%;
+    height: 52px;
+    border: none;
+    border-radius: 12px;
+    background: #38139a;
+    color: white;
+    font-weight: bold;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.2s;
+    opacity: 0;
+}
+
+.login-botao:hover {
+    background: #260b72;
+}
+
+/* ALERTA */
+
+.login-alerta {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    color: #8d1720;
+    background: #ffe0e0;
+    font-size: 13px;
+}
+
+/* RODAPÉ */
+
+.login-rodape {
+    margin-top: auto;
+    padding-top: 20px;
+    text-align: center;
+    font-size: 12px;
+    color: white;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 1000px) {
+
+    .login-main {
+        padding: 35px;
+    }
+
+    .login-content {
+        gap: 30px;
+        grid-template-columns: minmax(0, 1fr) minmax(280px, 350px);
+    }
+
+    .login-descricao h3 {
+        font-size: 20px;
+    }
+
+    .login-descricao p {
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 700px) {
+
+    .login-sidebar {
+        display: none;
+    }
+
+    .login-main {
+        padding: 30px 20px;
+    }
+
+    .login-content {
+        grid-template-columns: 1fr;
+        max-width: 430px;
+        gap: 30px;
+    }
+
+    .login-painel {
+        min-height: 420px;
+    }
+
+    .login-descricao h3 {
+        text-align: center;
+    }
+
+    .login-descricao p {
+        text-align: center;
+    }
+}
+
+/* =========================================
+   AJUSTES FINOS - LOGIN ORIGINAL
+   ========================================= */
+
+/* Deslocamento do conteúdo */
+.login-content {
+    transform: translate(-16px, -8px);
+}
+
+/* Barra lateral */
+.login-sidebar {
+    position: relative;
+    left: -17px;
+    margin-right: -17px;
+}
+
+/* Painel de login */
+.login-painel {
+    min-height: 482px;
+}
+
+/* Remover botão da tela */
+.login-botao {
+    display: none;
+}
+
+/* Ajuste do avatar */
+.login-avatar {
+    flex-shrink: 0;
+}
+
+/* Ajustes para telas menores */
+@media (max-width: 700px) {
+    .login-content {
+        transform: none;
+    }
+
+    .login-sidebar {
+        display: none;
+    }
+}
+
+/* =========================================
+   CORRECOES FINAIS - LOGIN ROOM WORKFLOW
+   ========================================= */
+
+/* Garante que o botao de login fique visivel.
+   No CSS anterior ele estava com opacity: 0 e display: none. */
+.login-botao {
+    display: block;
+    opacity: 1;
+}
+
+/* Icone da identidade visual */
+.login-logo-icone {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.login-logo-icone i {
+    font-size: 85px;
+    color: white;
+}
+
+/* Mantem os campos e o botao organizados no painel */
+.login-formulario {
+    width: 100%;
+}
+
+.login-formulario form {
+    width: 100%;
+}
+
+.login-campo input {
+    display: block;
+}
+
+/* Ajuste para telas pequenas */
+@media (max-width: 700px) {
+    .login-botao {
+        display: block;
+        opacity: 1;
     }
 }

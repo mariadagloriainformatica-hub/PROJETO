@@ -1,10 +1,11 @@
-from datetime import timedelta
+
+from functools import wraps
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
-from django.core.exceptions import PermissionDenied, ValidationError
+from django.core.exceptions import PermissionDenied
 from django.db.models import Count, Q
 from django.utils import timezone
 from django.views.decorators.http import require_POST
@@ -13,9 +14,7 @@ from .models import PerfilUsuario, Direcao, Sala, Reserva, Notificacao
 from .forms import DirecaoForm, SalaForm, ReservaForm
 
 
-# =====================================================
 # FUNÇÕES AUXILIARES
-# =====================================================
 
 def perfil_usuario(user):
     try:
@@ -24,16 +23,29 @@ def perfil_usuario(user):
         return None
 
 
+def login_perfil_required(view_func):
+    @login_required
+    @wraps(view_func)
+    def verificar_perfil(request, *args, **kwargs):
+        if not request.user.is_superuser and not perfil_usuario(request.user):
+            raise PermissionDenied(
+                'Seu usuário não possui um perfil cadastrado.'
+            )
+        return view_func(request, *args, **kwargs)
+
+    return verificar_perfil
+
+
 def exige_perfil(user, *tipos):
     perfil = perfil_usuario(user)
 
-    if user.is_superuser:
-        return True
-
-    if not perfil or perfil.tipo not in tipos:
+    if not perfil:
         raise PermissionDenied
 
-    return True
+    if user.is_superuser or perfil.tipo in tipos:
+        return True
+
+    raise PermissionDenied
 
 
 def somente_administracao(user):
@@ -43,7 +55,7 @@ def somente_administracao(user):
 def criar_notificacao(usuario, mensagem, remetente=None):
     perfil = perfil_usuario(usuario)
 
-    if not perfil or perfil.notif_sistema:
+    if perfil and perfil.notif_sistema:
         Notificacao.objects.create(
             usuario=usuario,
             mensagem=mensagem,
@@ -59,22 +71,13 @@ def registrar_cancelamento(reserva, usuario, motivo=''):
     reserva.save()
 
 
-# =====================================================
 # 1. DASHBOARD
-# =====================================================
 
-@login_required
+@login_perfil_required
 def dashboard(request):
-
     hoje = timezone.localdate()
 
-    reservas_ativas = Reserva.objects.filter(
-        cancelada=False
-    )
-
-    minhas_reservas = reservas_ativas.filter(
-        usuario=request.user
-    )
+    reservas_ativas = Reserva.objects.filter(cancelada=False)
 
     proximas_reservas = reservas_ativas.filter(
         data__gte=hoje
@@ -87,25 +90,23 @@ def dashboard(request):
     contexto = {
         'total_salas': Sala.objects.count(),
         'total_reservas': reservas_ativas.count(),
-        'minhas_reservas': minhas_reservas.count(),
+        'minhas_reservas': reservas_ativas.filter(
+            usuario=request.user
+        ).count(),
         'reservas_hoje': reservas_ativas.filter(data=hoje).count(),
         'proximas_reservas': proximas_reservas,
         'notificacoes_nao_lidas': Notificacao.objects.filter(
-            usuario=request.user,
-            lida=False
+            usuario=request.user, lida=False
         ).count(),
     }
 
     return render(request, 'iern/dashboard.html', contexto)
 
 
-# =====================================================
 # 2. SALAS
-# =====================================================
 
-@login_required
+@login_perfil_required
 def salas(request):
-
     lista_salas = Sala.objects.all().order_by('nome')
 
     return render(request, 'iern/salas.html', {
@@ -113,11 +114,9 @@ def salas(request):
     })
 
 
-@login_required
+@login_perfil_required
 def sala_detalhe(request, pk):
-
     sala = get_object_or_404(Sala, pk=pk)
-
     hoje = timezone.localdate()
 
     reservas = Reserva.objects.filter(
@@ -131,34 +130,25 @@ def sala_detalhe(request, pk):
         for reserva in reservas
     }
 
-    horarios = Reserva.HORARIOS_CHOICES
-
     return render(request, 'iern/sala_detalhe.html', {
         'sala': sala,
-        'horarios': horarios,
+        'horarios': Reserva.HORARIOS_CHOICES,
         'horarios_ocupados': horarios_ocupados,
         'hoje': hoje,
     })
 
 
-@login_required
+@login_perfil_required
 def sala_add(request):
-
     exige_perfil(request.user, 'ADM', 'DIRECAO')
 
     if request.method == 'POST':
         form = SalaForm(request.POST)
 
         if form.is_valid():
-            sala = form.save()
-
-            messages.success(
-                request,
-                'Sala cadastrada com sucesso!'
-            )
-
+            form.save()
+            messages.success(request, 'Sala cadastrada com sucesso!')
             return redirect('salas')
-
     else:
         form = SalaForm()
 
@@ -168,11 +158,9 @@ def sala_add(request):
     })
 
 
-@login_required
+@login_perfil_required
 def sala_edit(request, pk):
-
     exige_perfil(request.user, 'ADM', 'DIRECAO')
-
     sala = get_object_or_404(Sala, pk=pk)
 
     if request.method == 'POST':
@@ -180,14 +168,8 @@ def sala_edit(request, pk):
 
         if form.is_valid():
             form.save()
-
-            messages.success(
-                request,
-                'Sala atualizada com sucesso!'
-            )
-
+            messages.success(request, 'Sala atualizada com sucesso!')
             return redirect('salas')
-
     else:
         form = SalaForm(instance=sala)
 
@@ -198,21 +180,14 @@ def sala_edit(request, pk):
     })
 
 
-@login_required
+@login_perfil_required
 def sala_delete(request, pk):
-
     exige_perfil(request.user, 'ADM', 'DIRECAO')
-
     sala = get_object_or_404(Sala, pk=pk)
 
     if request.method == 'POST':
         sala.delete()
-
-        messages.success(
-            request,
-            'Sala excluída com sucesso!'
-        )
-
+        messages.success(request, 'Sala excluída com sucesso!')
         return redirect('salas')
 
     return render(request, 'iern/confirmar_exclusao.html', {
@@ -221,22 +196,14 @@ def sala_delete(request, pk):
     })
 
 
-# =====================================================
-# 3. RESERVAR SALA
-# =====================================================
+# 3. RESERVAS
 
-@login_required
+@login_perfil_required
 def reserva_add(request):
-
     if request.method == 'POST':
-
-        form = ReservaForm(
-            request.POST,
-            user=request.user
-        )
+        form = ReservaForm(request.POST, user=request.user)
 
         if form.is_valid():
-
             reserva = form.save()
 
             criar_notificacao(
@@ -247,13 +214,8 @@ def reserva_add(request):
                 request.user
             )
 
-            messages.success(
-                request,
-                'Reserva realizada com sucesso!'
-            )
-
+            messages.success(request, 'Reserva realizada com sucesso!')
             return redirect('minhas_reservas')
-
     else:
         form = ReservaForm(user=request.user)
 
@@ -263,20 +225,13 @@ def reserva_add(request):
     })
 
 
-# =====================================================
-# 4. RESERVAS GERAIS
-# =====================================================
-
-@login_required
+@login_perfil_required
 def reservas_geral(request):
-
     reservas = Reserva.objects.filter(
         cancelada=False
     ).select_related(
         'sala', 'usuario'
-    ).order_by(
-        'data', 'horario_inicio'
-    )
+    ).order_by('data', 'horario_inicio')
 
     data_filtro = request.GET.get('data')
     sala_filtro = request.GET.get('sala')
@@ -295,35 +250,21 @@ def reservas_geral(request):
     })
 
 
-# =====================================================
-# 5. MINHAS RESERVAS
-# =====================================================
-
-@login_required
+@login_perfil_required
 def minhas_reservas(request):
-
     reservas = Reserva.objects.filter(
         usuario=request.user,
         cancelada=False
-    ).select_related(
-        'sala'
-    ).order_by(
-        'data', 'horario_inicio'
-    )
+    ).select_related('sala').order_by('data', 'horario_inicio')
 
     return render(request, 'iern/minhas_reservas.html', {
         'reservas': reservas
     })
 
 
-# =====================================================
-# 6. CANCELAR RESERVA
-# =====================================================
-
-@login_required
+@login_perfil_required
 @require_POST
 def reserva_cancelar(request, pk):
-
     reserva = get_object_or_404(
         Reserva,
         pk=pk,
@@ -334,7 +275,7 @@ def reserva_cancelar(request, pk):
 
     eh_direcao = (
         request.user.is_superuser or
-        (perfil and perfil.tipo in ['ADM', 'DIRECAO'])
+        perfil.tipo in ['ADM', 'DIRECAO']
     )
 
     eh_dono = reserva.usuario_id == request.user.id
@@ -342,9 +283,7 @@ def reserva_cancelar(request, pk):
     if not eh_dono and not eh_direcao:
         raise PermissionDenied
 
-    motivo = request.POST.get(
-        'motivo_cancelamento', ''
-    ).strip()
+    motivo = request.POST.get('motivo_cancelamento', '').strip()
 
     if eh_direcao and not eh_dono and not motivo:
         messages.error(
@@ -353,11 +292,7 @@ def reserva_cancelar(request, pk):
         )
         return redirect('reservas_geral')
 
-    registrar_cancelamento(
-        reserva,
-        request.user,
-        motivo
-    )
+    registrar_cancelamento(reserva, request.user, motivo)
 
     criar_notificacao(
         reserva.usuario,
@@ -367,35 +302,26 @@ def reserva_cancelar(request, pk):
         request.user
     )
 
-    messages.success(
-        request,
-        'Reserva cancelada com sucesso!'
+    messages.success(request, 'Reserva cancelada com sucesso!')
+
+    return redirect(
+        'minhas_reservas' if eh_dono else 'reservas_geral'
     )
 
-    return redirect('minhas_reservas' if eh_dono else 'reservas_geral')
 
+# 4. HISTÓRICO
 
-# =====================================================
-# 7. HISTÓRICO DE RESERVAS
-# =====================================================
-
-@login_required
+@login_perfil_required
 def historico(request):
-
     reservas = Reserva.objects.filter(
-        Q(data__lt=timezone.localdate()) |
-        Q(cancelada=True)
+        Q(data__lt=timezone.localdate()) | Q(cancelada=True)
     ).select_related(
-        'sala',
-        'usuario',
-        'cancelada_por'
+        'sala', 'usuario', 'cancelada_por'
     )
 
     perfil = perfil_usuario(request.user)
 
-    if not request.user.is_superuser and (
-        not perfil or perfil.tipo == 'PROFESSOR'
-    ):
+    if not request.user.is_superuser and perfil.tipo == 'PROFESSOR':
         reservas = reservas.filter(usuario=request.user)
 
     reservas = reservas.order_by('-data', '-horario_inicio')
@@ -405,28 +331,22 @@ def historico(request):
     })
 
 
-# =====================================================
-# 8. NOTIFICAÇÕES
-# =====================================================
+# 5. NOTIFICAÇÕES
 
-@login_required
+@login_perfil_required
 def notificacoes(request):
-
     lista = Notificacao.objects.filter(
         usuario=request.user
-    ).select_related(
-        'remetente'
-    ).order_by('-data_criacao')
+    ).select_related('remetente').order_by('-data_criacao')
 
     return render(request, 'iern/notificacoes.html', {
         'notificacoes': lista
     })
 
 
-@login_required
+@login_perfil_required
 @require_POST
 def notificacao_ler(request, pk):
-
     notificacao = get_object_or_404(
         Notificacao,
         pk=pk,
@@ -436,18 +356,13 @@ def notificacao_ler(request, pk):
     notificacao.lida = True
     notificacao.save(update_fields=['lida'])
 
-    messages.success(
-        request,
-        'Notificação marcada como lida.'
-    )
-
+    messages.success(request, 'Notificação marcada como lida.')
     return redirect('notificacoes')
 
 
-@login_required
+@login_perfil_required
 @require_POST
 def notificacoes_ler_todas(request):
-
     Notificacao.objects.filter(
         usuario=request.user,
         lida=False
@@ -457,32 +372,24 @@ def notificacoes_ler_todas(request):
         request,
         'Todas as notificações foram marcadas como lidas.'
     )
-
     return redirect('notificacoes')
 
 
-# =====================================================
-# 9. RANKING DOS PROFESSORES
-# =====================================================
+# 6. RANKING
 
-@login_required
+@login_perfil_required
 def ranking(request):
-
     hoje = timezone.localdate()
-
     mes = request.GET.get('mes', hoje.month)
     ano = request.GET.get('ano', hoje.year)
 
     try:
-        mes = int(mes)
-        ano = int(ano)
+        mes, ano = int(mes), int(ano)
 
         if mes not in range(1, 13) or ano < 2000 or ano > 2100:
             raise ValueError
-
     except (ValueError, TypeError):
-        mes = hoje.month
-        ano = hoje.year
+        mes, ano = hoje.month, hoje.year
 
     professores = User.objects.filter(
         perfil__tipo='PROFESSOR',
@@ -492,8 +399,7 @@ def ranking(request):
     ).annotate(
         total_reservas=Count('reservas')
     ).order_by(
-        '-total_reservas',
-        'username'
+        '-total_reservas', 'username'
     )[:3]
 
     return render(request, 'iern/ranking.html', {
@@ -503,25 +409,13 @@ def ranking(request):
     })
 
 
-# =====================================================
-# 10. CONFIGURAÇÕES DO USUÁRIO
-# =====================================================
+# 7. CONFIGURAÇÕES
 
-@login_required
+@login_perfil_required
 def configuracoes(request):
-
     perfil = perfil_usuario(request.user)
 
-    if not perfil:
-        messages.error(
-            request,
-            'Seu usuário ainda não possui um perfil cadastrado.'
-        )
-
-        return redirect('dashboard')
-
     if request.method == 'POST':
-
         request.user.first_name = request.POST.get(
             'first_name', ''
         ).strip()
@@ -532,35 +426,24 @@ def configuracoes(request):
 
         email = request.POST.get('email', '').strip()
 
-        if User.objects.filter(
+        email_em_uso = User.objects.filter(
             email__iexact=email
-        ).exclude(pk=request.user.pk).exists():
+        ).exclude(pk=request.user.pk).exists()
 
-            messages.error(
-                request,
-                'Este e-mail já está sendo utilizado.'
-            )
-
+        if email_em_uso:
+            messages.error(request, 'Este e-mail já está sendo utilizado.')
         else:
             request.user.email = email
-
             request.user.save()
 
-            perfil.notif_email = (
-                request.POST.get('notif_email') == 'on'
-            )
-
-            perfil.notif_sistema = (
-                request.POST.get('notif_sistema') == 'on'
-            )
-
+            perfil.notif_email = request.POST.get('notif_email') == 'on'
+            perfil.notif_sistema = request.POST.get('notif_sistema') == 'on'
             perfil.save()
 
             messages.success(
                 request,
                 'Configurações atualizadas com sucesso!'
             )
-
             return redirect('configuracoes')
 
     return render(request, 'iern/configuracoes.html', {
@@ -569,40 +452,32 @@ def configuracoes(request):
     })
 
 
-# =====================================================
-# 11. GERENCIAMENTO ADMINISTRATIVO
-# =====================================================
+# 8. ADMINISTRAÇÃO
 
-@login_required
+@login_perfil_required
 def administracao(request):
-
     somente_administracao(request.user)
 
-    usuarios = User.objects.select_related(
-        'perfil'
-    ).all().order_by('username')
+    usuarios = User.objects.select_related('perfil').order_by('username')
+    salas = Sala.objects.all()
 
     return render(request, 'iern/administracao.html', {
         'usuarios': usuarios,
-        'salas': Sala.objects.all(),
+        'salas': salas,
         'reservas': Reserva.objects.select_related(
             'sala', 'usuario'
         ).order_by('-data', '-horario_inicio'),
         'total_usuarios': usuarios.count(),
-        'total_salas': Sala.objects.count(),
+        'total_salas': salas.count(),
         'total_reservas': Reserva.objects.count(),
     })
 
 
-# =====================================================
-# 12. GERENCIAMENTO DA DIREÇÃO
-# =====================================================
+# 9. GERENCIAMENTO DA DIREÇÃO
 
-@login_required
+@login_perfil_required
 def direcao_list(request):
-
     somente_administracao(request.user)
-
     direcoes = Direcao.objects.all().order_by('nome')
 
     return render(request, 'iern/direcao_list.html', {
@@ -611,11 +486,9 @@ def direcao_list(request):
     })
 
 
-@login_required
+@login_perfil_required
 def direcao_visu(request, pk):
-
     somente_administracao(request.user)
-
     membro = get_object_or_404(Direcao, pk=pk)
 
     return render(request, 'iern/direcao_visu.html', {
@@ -624,9 +497,8 @@ def direcao_visu(request, pk):
     })
 
 
-@login_required
+@login_perfil_required
 def direcao_add(request):
-
     somente_administracao(request.user)
 
     if request.method == 'POST':
@@ -634,14 +506,11 @@ def direcao_add(request):
 
         if form.is_valid():
             form.save()
-
             messages.success(
                 request,
                 'Integrante da direção cadastrado com sucesso!'
             )
-
             return redirect('direcao_list')
-
     else:
         form = DirecaoForm()
 
@@ -650,11 +519,9 @@ def direcao_add(request):
     })
 
 
-@login_required
+@login_perfil_required
 def direcao_edit(request, pk):
-
     somente_administracao(request.user)
-
     membro = get_object_or_404(Direcao, pk=pk)
 
     if request.method == 'POST':
@@ -662,14 +529,8 @@ def direcao_edit(request, pk):
 
         if form.is_valid():
             form.save()
-
-            messages.success(
-                request,
-                'Dados atualizados com sucesso!'
-            )
-
+            messages.success(request, 'Dados atualizados com sucesso!')
             return redirect('direcao_list')
-
     else:
         form = DirecaoForm(instance=membro)
 
@@ -679,21 +540,14 @@ def direcao_edit(request, pk):
     })
 
 
-@login_required
+@login_perfil_required
 def direcao_delete(request, pk):
-
     exige_perfil(request.user, 'ADM')
-
     membro = get_object_or_404(Direcao, pk=pk)
 
     if request.method == 'POST':
         membro.delete()
-
-        messages.success(
-            request,
-            'Integrante excluído com sucesso!'
-        )
-
+        messages.success(request, 'Integrante excluído com sucesso!')
         return redirect('direcao_list')
 
     return render(request, 'iern/direcao_delete.html', {

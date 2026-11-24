@@ -1,3 +1,4 @@
+
 {% extends 'iern/base.html' %}
 
 {% block title %}Histórico - Room Workflow{% endblock %}
@@ -12,82 +13,115 @@
     </div>
 </div>
 
+<!-- Filtros -->
 <div class="filtros-container">
 
     <form method="GET" class="filtros-form">
 
         <div class="campo-formulario">
             <label for="data_inicio">Data inicial</label>
-            <input type="date" name="data_inicio" id="data_inicio"
-                   value="{{ request.GET.data_inicio }}">
+            <input
+                type="date"
+                name="data_inicio"
+                id="data_inicio"
+                value="{{ request.GET.data_inicio }}"
+            >
         </div>
 
         <div class="campo-formulario">
             <label for="data_fim">Data final</label>
-            <input type="date" name="data_fim" id="data_fim"
-                   value="{{ request.GET.data_fim }}">
+            <input
+                type="date"
+                name="data_fim"
+                id="data_fim"
+                value="{{ request.GET.data_fim }}"
+            >
         </div>
 
         <button type="submit" class="botao-principal">
             Pesquisar
         </button>
 
+        <a href="{% url 'historico' %}" class="botao-secundario">
+            Limpar filtros
+        </a>
+
     </form>
 
 </div>
 
-<div class="tabela-container">
+<!-- Tabela do histórico -->
+<div class="secao-dashboard">
 
-    <table>
+    <div class="secao-cabecalho">
+        <div>
+            <h2>Registros de reservas</h2>
+            <p>Confira os detalhes e a situação de cada reserva.</p>
+        </div>
+    </div>
 
-        <thead>
-            <tr>
-                <th>Data</th>
-                <th>Horário</th>
-                <th>Sala</th>
-                <th>Professor</th>
-                <th>Status</th>
-                <th>Motivo do cancelamento</th>
-            </tr>
-        </thead>
+    <div class="tabela-container">
 
-        <tbody>
+        <table>
 
-            {% for reserva in reservas %}
+            <thead>
+                <tr>
+                    <th>Data</th>
+                    <th>Horário</th>
+                    <th>Sala</th>
+                    <th>Professor</th>
+                    <th>Status</th>
+                    <th>Motivo do cancelamento</th>
+                </tr>
+            </thead>
 
-            <tr>
-                <td>{{ reserva.data|date:"d/m/Y" }}</td>
+            <tbody>
 
-                <td>{{ reserva.get_horario_inicio_display }}</td>
+                {% for reserva in reservas %}
 
-                <td>{{ reserva.sala.nome }}</td>
+                <tr>
+                    <td>{{ reserva.data|date:"d/m/Y" }}</td>
 
-                <td>{{ reserva.usuario.username }}</td>
+                    <td>{{ reserva.get_horario_inicio_display }}</td>
 
-                <td>
-                    {% if reserva.cancelada %}
-                        <span class="status cancelada">Cancelada</span>
-                    {% else %}
-                        <span class="status reservada">Reservada</span>
-                    {% endif %}
-                </td>
+                    <td>{{ reserva.sala.nome }}</td>
 
-                <td>
-                    {{ reserva.motivo_cancelamento|default:"-" }}
-                </td>
-            </tr>
+                    <td>
+                        {{ reserva.usuario.get_full_name|default:reserva.usuario.username }}
+                    </td>
 
-            {% empty %}
+                    <td>
+                        {% if reserva.cancelada %}
+                            <span class="status cancelada">Cancelada</span>
+                        {% else %}
+                            <span class="status reservada">Reservada</span>
+                        {% endif %}
+                    </td>
 
-            <tr>
-                <td colspan="6">Nenhum registro encontrado.</td>
-            </tr>
+                    <td>
+                        {% if reserva.cancelada %}
+                            {{ reserva.motivo_cancelamento|default:"Motivo não informado" }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                </tr>
 
-            {% endfor %}
+                {% empty %}
 
-        </tbody>
+                <tr>
+                    <td colspan="6">
+                        Nenhum registro encontrado para o período selecionado.
+                    </td>
+                </tr>
 
-    </table>
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
 
 </div>
 

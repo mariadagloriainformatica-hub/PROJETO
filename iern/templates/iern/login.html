@@ -1,0 +1,132 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login | IERN Room Workflow</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+</head>
+
+<body class="login-body">
+
+    <div class="login-layout">
+
+
+
+        <!-- ÁREA PRINCIPAL -->
+        <main class="login-main">
+
+            <div class="login-content">
+
+                <!-- APRESENTAÇÃO -->
+                <section class="login-apresentacao">
+
+                    <div class="login-identidade">
+
+                        <div class="login-logo-icone">
+                            <i class="fa-regular fa-calendar-days"></i>
+                        </div>
+
+                        <h1>IERN</h1>
+                        <h2>Room Workflow</h2>
+
+                    </div>
+
+                    <div class="login-descricao">
+
+                        <h3>
+                            Sejam bem-vindos ao Room Workflow,
+                            o Sistema de Gestão de Reservas de Salas do IERN!
+                        </h3>
+
+                        <p>
+                            Esta plataforma foi desenvolvida para otimizar
+                            a organização dos espaços da nossa instituição,
+                            substituindo as antigas planilhas por um
+                            processo mais ágil, transparente e seguro.
+                        </p>
+
+                        <p>
+                            Por meio deste sistema, vocês podem consultar
+                            a disponibilidade dos espaços em tempo real
+                            e realizar agendamentos de forma prática
+                            para a semana vigente.
+                        </p>
+
+                    </div>
+
+                </section>
+
+                <!-- PAINEL DE LOGIN -->
+                <section class="login-painel">
+
+                    <div class="login-avatar">
+                        <div class="avatar-cabeca"></div>
+                        <div class="avatar-corpo"></div>
+                    </div>
+
+                    <div class="login-formulario">
+
+                        {% if form.errors %}
+                        <div class="login-alerta">
+                            Usuário ou senha inválidos.
+                            Tente novamente.
+                        </div>
+                        {% endif %}
+
+                        <form method="post">
+                            {% csrf_token %}
+
+                            <div class="login-campo">
+
+                                <label for="id_username">
+                                    Usuário
+                                </label>
+
+                                <input type="text" name="username" id="id_username" placeholder="Usuário"
+                                    autocomplete="username" required>
+
+                            </div>
+
+                            <div class="login-campo">
+
+                                <label for="id_password">
+                                    Senha
+                                </label>
+
+                                <input type="password" name="password" id="id_password" placeholder="Senha"
+                                    autocomplete="current-password" required>
+
+                            </div>
+
+                            <input type="hidden" name="next" value="{{ next }}">
+
+                            <button type="submit" class="login-botao">
+                                Entrar
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                    <footer class="login-rodape">
+                        IERN - Campus Jardim de Piranhas | Suporte
+                    </footer>
+
+                </section>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</body>
+
+</html>

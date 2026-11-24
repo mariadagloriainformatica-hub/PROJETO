@@ -1,3 +1,4 @@
+
 {% extends 'iern/base.html' %}
 
 {% block title %}Confirmar exclusão - Room Workflow{% endblock %}
@@ -21,22 +22,24 @@
         <strong>{{ objeto }}</strong>
     </div>
 
-    <p>
-        Essa ação não poderá ser desfeita.
+    <p class="texto-secundario">
+        Essa ação não poderá ser desfeita. Verifique o registro antes de continuar.
     </p>
 
     <form method="POST">
-
         {% csrf_token %}
 
-        <button type="submit" class="botao-excluir">
-            Sim, excluir
-        </button>
+        <div class="col-acoes">
 
-        <a href="javascript:history.back()" class="botao-secundario">
-            Cancelar
-        </a>
+            <button type="submit" class="botao-perigo">
+                Sim, excluir
+            </button>
 
+            <a href="{% url 'dashboard' %}" class="botao-secundario">
+                Cancelar
+            </a>
+
+        </div>
     </form>
 
 </div>

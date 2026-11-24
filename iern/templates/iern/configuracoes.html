@@ -1,3 +1,4 @@
+
 {% extends 'iern/base.html' %}
 
 {% block title %}Configurações - Room Workflow{% endblock %}
@@ -14,63 +15,64 @@
 
 <div class="configuracoes-container">
 
+    <!-- Perfil -->
     <section class="card-configuracoes">
 
         <h2>Perfil</h2>
+        <p>Atualize suas informações pessoais.</p>
 
         <form method="POST">
-
             {% csrf_token %}
 
             <input type="hidden" name="acao" value="perfil">
 
             <div class="campo-formulario">
                 <label for="nome">Nome</label>
-
                 <input
                     type="text"
                     id="nome"
                     name="nome"
                     value="{{ request.user.first_name }}"
+                    autocomplete="given-name"
                 >
             </div>
 
             <div class="campo-formulario">
                 <label for="sobrenome">Sobrenome</label>
-
                 <input
                     type="text"
                     id="sobrenome"
                     name="sobrenome"
                     value="{{ request.user.last_name }}"
+                    autocomplete="family-name"
                 >
             </div>
 
             <div class="campo-formulario">
                 <label for="email">E-mail</label>
-
                 <input
                     type="email"
                     id="email"
                     name="email"
                     value="{{ request.user.email }}"
+                    autocomplete="email"
                 >
             </div>
 
             <button type="submit" class="botao-principal">
                 Salvar perfil
             </button>
-
         </form>
 
     </section>
 
+    <!-- Preferências -->
     <section class="card-configuracoes">
 
         <h2>Preferências</h2>
+        <p>Escolha como deseja receber suas notificações.</p>
 
         <form method="POST">
-
             {% csrf_token %}
 
             <input type="hidden" name="acao" value="preferencias">
@@ -100,43 +102,57 @@
             <button type="submit" class="botao-principal">
                 Salvar preferências
             </button>
-
         </form>
 
     </section>
 
+    <!-- Alteração de senha -->
     <section class="card-configuracoes">
 
         <h2>Alterar senha</h2>
+        <p>Preencha os campos abaixo para atualizar sua senha.</p>
 
         <form method="POST">
-
             {% csrf_token %}
 
             <input type="hidden" name="acao" value="senha">
 
             <div class="campo-formulario">
                 <label for="senha_atual">Senha atual</label>
-                <input type="password" id="senha_atual"
-                       name="senha_atual" required>
+                <input
+                    type="password"
+                    id="senha_atual"
+                    name="senha_atual"
+                    autocomplete="current-password"
+                    required
+                >
             </div>
 
             <div class="campo-formulario">
                 <label for="nova_senha">Nova senha</label>
-                <input type="password" id="nova_senha"
-                       name="nova_senha" required>
+                <input
+                    type="password"
+                    id="nova_senha"
+                    name="nova_senha"
+                    autocomplete="new-password"
+                    required
+                >
             </div>
 
             <div class="campo-formulario">
                 <label for="confirmar_senha">Confirmar nova senha</label>
-                <input type="password" id="confirmar_senha"
-                       name="confirmar_senha" required>
+                <input
+                    type="password"
+                    id="confirmar_senha"
+                    name="confirmar_senha"
+                    autocomplete="new-password"
+                    required
+                >
             </div>
 
             <button type="submit" class="botao-principal">
                 Alterar senha
             </button>
-
         </form>
 
     </section>

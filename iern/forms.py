@@ -1,12 +1,11 @@
+
 from django import forms
 from django.db.models import Q
 from django.core.exceptions import ValidationError
 from .models import Direcao, Sala, Reserva
 
 
-# =====================================================
-# FORMULÁRIO DE CADASTRO DA DIREÇÃO
-# =====================================================
+# FORMULÁRIO DA DIREÇÃO
 
 class DirecaoForm(forms.ModelForm):
 
@@ -39,14 +38,13 @@ class DirecaoForm(forms.ModelForm):
         }
 
 
-# =====================================================
-# FORMULÁRIO DE CADASTRO DE SALAS
-# =====================================================
+# FORMULÁRIO DE SALAS
 
 class SalaForm(forms.ModelForm):
 
     class Meta:
         model = Sala
+
         fields = [
             'nome',
             'descricao',
@@ -72,14 +70,13 @@ class SalaForm(forms.ModelForm):
         }
 
 
-# =====================================================
 # FORMULÁRIO DE RESERVAS
-# =====================================================
 
 class ReservaForm(forms.ModelForm):
 
     class Meta:
         model = Reserva
+
         fields = [
             'sala',
             'data',
@@ -106,25 +103,23 @@ class ReservaForm(forms.ModelForm):
 
         self.user = user
 
-        # Professores só visualizam salas públicas
-        # ou salas para as quais possuem autorização.
-        if user and hasattr(user, 'perfil'):
+        if not user or not user.is_authenticated:
+            self.fields['sala'].queryset = Sala.objects.none()
+            return
 
-            if user.perfil.tipo in ['DIRECAO', 'ADM']:
-                self.fields['sala'].queryset = Sala.objects.all()
+        perfil = getattr(user, 'perfil', None)
 
-            else:
-                self.fields['sala'].queryset = Sala.objects.filter(
-                    forms.models.Q(restrita=False) |
-                    forms.models.Q(autorizados=user.perfil)
-                ).distinct()
+        if not perfil:
+            self.fields['sala'].queryset = Sala.objects.none()
+
+        elif perfil.tipo in ['DIRECAO', 'ADM']:
+            self.fields['sala'].queryset = Sala.objects.all()
 
         else:
             self.fields['sala'].queryset = Sala.objects.filter(
-    Q(restrita=False) |
-    Q(autorizados=user.perfil)
-).distinct()
-
+                Q(restrita=False) |
+                Q(autorizados=perfil)
+            ).distinct()
 
     def clean(self):
         dados = super().clean()
@@ -133,7 +128,28 @@ class ReservaForm(forms.ModelForm):
         data = dados.get('data')
         horario = dados.get('horario_inicio')
 
+        if not self.user or not self.user.is_authenticated:
+            raise ValidationError(
+                'É necessário estar autenticado para realizar uma reserva.'
+            )
+
+        if not getattr(self.user, 'perfil', None):
+            raise ValidationError(
+                'Seu usuário não possui um perfil cadastrado.'
+            )
+
         if sala and data and horario:
+
+            perfil = self.user.perfil
+
+            if (
+                sala.restrita
+                and perfil.tipo not in ['DIRECAO', 'ADM']
+                and not sala.autorizados.filter(pk=perfil.pk).exists()
+            ):
+                raise ValidationError(
+                    'Você não possui autorização para reservar esta sala.'
+                )
 
             conflito = Reserva.objects.filter(
                 sala=sala,
@@ -160,6 +176,5 @@ class ReservaForm(forms.ModelForm):
 
         if commit:
             reserva.save()
-            self.save_m2m()
 
         return reserva

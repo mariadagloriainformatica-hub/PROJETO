@@ -1,147 +1,115 @@
 
-{% load static %}
-<html>
-<head>
-    <title>IERN - Editar Membro da Direção</title>
+{% extends 'iern/base.html' %}
 
-    <link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/bootstrap/3.2.0/css/bootstrap.min.css">
-    <link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/bootstrap/3.2.0/css/bootstrap-theme.min.css">
-    <link rel="stylesheet" href="{% static 'css/iern.css' %}">
-</head>
+{% block title %}Editar Membro - Room Workflow{% endblock %}
+{% block page_title %}Editar membro da direção{% endblock %}
 
-<body>
-<div class="layout">
+{% block content %}
 
-    <!-- Menu lateral -->
-    <aside class="sidebar">
-        <div class="sidebar-header">
-            <h2>
-                <a href="{% url 'index' %}" class="btn-home">
-                    Sistema do IERN
-                </a>
-            </h2>
-        </div>
+<div class="pagina-cabecalho">
+    <div>
+        <h1>Editar membro da direção</h1>
+        <p>Atualize os dados pessoais e profissionais do membro.</p>
+    </div>
 
-        <nav class="sidebar-menu">
-            <a href="#">Gerenciar Professores</a>
-            <a href="#">Gerenciar Salas</a>
-            <a href="#">Reservas de Salas</a>
-        </nav>
-    </aside>
+    <a href="{% url 'direcao_list' %}" class="botao-secundario">
+        Voltar
+    </a>
+</div>
 
-    <!-- Área central -->
-    <main class="main">
-        <div class="content container">
-            <div class="row">
-                <div class="col-md-10 col-md-offset-1">
+<div class="card-detalhes">
 
-                    <!-- Cabeçalho -->
-                    <div class="page-header clearfix">
-                        <h2 class="pull-left">Editar Membro da Direção</h2>
+    <form method="POST">
+        {% csrf_token %}
 
-                        <a href="{% url 'direcao_list' %}"
-                           class="btn btn-warning btn-lg pull-right">
-                            ⬅ Voltar
-                        </a>
-                    </div>
+        <h2>Dados pessoais</h2>
 
-                    <!-- Formulário -->
-                    <div class="panel panel-default">
-                        <div class="panel-body">
+        <div class="form-grid">
 
-                            <form method="POST" action="">
-                                {% csrf_token %}
-
-                                <h4 class="text-primary">Dados Pessoais</h4>
-
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        {{ form.nome.label_tag }}
-                                        {{ form.nome }}
-                                    </div>
-
-                                    <div class="col-md-6">
-                                        {{ form.telefone.label_tag }}
-                                        {{ form.telefone }}
-                                    </div>
-                                </div>
-
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        {{ form.cpf.label_tag }}
-                                        {{ form.cpf }}
-                                    </div>
-
-                                    <div class="col-md-6">
-                                        {{ form.data_de_nascimento.label_tag }}
-                                        {{ form.data_de_nascimento }}
-                                    </div>
-                                </div>
-
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        {{ form.email.label_tag }}
-                                        {{ form.email }}
-                                    </div>
-
-                                    <div class="col-md-6">
-                                        {{ form.endereco.label_tag }}
-                                        {{ form.endereco }}
-                                    </div>
-                                </div>
-
-                                <hr>
-
-                                <h4 class="text-primary">Dados Profissionais</h4>
-
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        {{ form.cargo.label_tag }}
-                                        {{ form.cargo }}
-                                    </div>
-
-                                    <div class="col-md-6">
-                                        {{ form.setor.label_tag }}
-                                        {{ form.setor }}
-                                    </div>
-                                </div>
-
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        {{ form.data_ingresso.label_tag }}
-                                        {{ form.data_ingresso }}
-                                    </div>
-
-                                    <div class="col-md-6">
-                                        {{ form.situacao.label_tag }}
-                                        {{ form.situacao }}
-                                    </div>
-                                </div>
-
-                                <hr>
-
-                                <!-- Botões -->
-                                <div class="form-group">
-                                    <button type="submit" class="btn btn-success btn-lg">
-                                        Salvar Alterações
-                                    </button>
-
-                                    <a href="{% url 'direcao_list' %}"
-                                       class="btn btn-warning btn-lg pull-right">
-                                        ⬅ Voltar
-                                    </a>
-                                </div>
-
-                            </form>
-
-                        </div>
-                    </div>
-
-                </div>
+            <div class="form-group">
+                {{ form.nome.label_tag }}
+                {{ form.nome }}
+                {{ form.nome.errors }}
             </div>
+
+            <div class="form-group">
+                {{ form.telefone.label_tag }}
+                {{ form.telefone }}
+                {{ form.telefone.errors }}
+            </div>
+
+            <div class="form-group">
+                {{ form.cpf.label_tag }}
+                {{ form.cpf }}
+                {{ form.cpf.errors }}
+            </div>
+
+            <div class="form-group">
+                {{ form.data_de_nascimento.label_tag }}
+                {{ form.data_de_nascimento }}
+                {{ form.data_de_nascimento.errors }}
+            </div>
+
+            <div class="form-group">
+                {{ form.email.label_tag }}
+                {{ form.email }}
+                {{ form.email.errors }}
+            </div>
+
+            <div class="form-group">
+                {{ form.endereco.label_tag }}
+                {{ form.endereco }}
+                {{ form.endereco.errors }}
+            </div>
+
         </div>
-    </main>
+
+        <hr>
+
+        <h2>Dados profissionais</h2>
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                {{ form.cargo.label_tag }}
+                {{ form.cargo }}
+                {{ form.cargo.errors }}
+            </div>
+
+            <div class="form-group">
+                {{ form.setor.label_tag }}
+                {{ form.setor }}
+                {{ form.setor.errors }}
+            </div>
+
+            <div class="form-group">
+                {{ form.data_ingresso.label_tag }}
+                {{ form.data_ingresso }}
+                {{ form.data_ingresso.errors }}
+            </div>
+
+            <div class="form-group">
+                {{ form.situacao.label_tag }}
+                {{ form.situacao }}
+                {{ form.situacao.errors }}
+            </div>
+
+        </div>
+
+        <hr>
+
+        <div class="col-acoes">
+            <button type="submit" class="botao-principal">
+                Salvar alterações
+            </button>
+
+            <a href="{% url 'direcao_list' %}" class="botao-secundario">
+                Cancelar
+            </a>
+        </div>
+
+    </form>
 
 </div>
-</body>
-</html>
+
+{% endblock %}

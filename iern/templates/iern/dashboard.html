@@ -1,97 +1,20 @@
 {% extends 'iern/base.html' %}
-
+{% load static %}
 {% block title %}Dashboard - Room Workflow{% endblock %}
 {% block page_title %}Dashboard{% endblock %}
 
 {% block content %}
-
-<div class="pagina-cabecalho">
-    <div>
-        <h1>Bem-vindo ao Room Workflow!</h1>
-        <p>Acompanhe as reservas e a disponibilidade das salas.</p>
+<style>
+    body{background: linear-gradient(to right, #000000, #3533cd);}
+    .topbar {background: linear-gradient(to right, #000000, #3533cd);
+    color: white;}
+    .usuario-info{color: white;}
+</style>
+<header class="dash-heade">
+    <div class="sidebar-logo-dash">
+        <img src="{% static 'img/logo.png' %}" alt="Logo IERN">
+        <h2>IERN</h2>
+        <span>Room Workflow</span>
     </div>
-</div>
-
-<div class="cards-resumo">
-
-    <div class="card-resumo">
-        <div class="card-icone">▦</div>
-        <div>
-            <h3>{{ total_salas }}</h3>
-            <p>Total de salas</p>
-        </div>
-    </div>
-
-    <div class="card-resumo">
-        <div class="card-icone">▤</div>
-        <div>
-            <h3>{{ total_reservas }}</h3>
-            <p>Total de reservas</p>
-        </div>
-    </div>
-
-    <div class="card-resumo">
-        <div class="card-icone">♢</div>
-        <div>
-            <h3>{{ total_notificacoes }}</h3>
-            <p>Notificações não lidas</p>
-        </div>
-    </div>
-
-</div>
-
-<div class="secao-dashboard">
-
-    <div class="secao-cabecalho">
-        <div>
-            <h2>Reservas recentes</h2>
-            <p>Confira as últimas reservas realizadas.</p>
-        </div>
-
-        <a href="{% url 'reserva_list' %}" class="botao-secundario">
-            Ver todas
-        </a>
-    </div>
-
-    <div class="tabela-container">
-
-        <table>
-            <thead>
-                <tr>
-                    <th>Sala</th>
-                    <th>Professor</th>
-                    <th>Data</th>
-                    <th>Horário</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                {% for reserva in reservas_recentes %}
-                <tr>
-                    <td>{{ reserva.sala.nome }}</td>
-                    <td>{{ reserva.usuario.username }}</td>
-                    <td>{{ reserva.data|date:"d/m/Y" }}</td>
-                    <td>{{ reserva.get_horario_inicio_display }}</td>
-                    <td>
-                        {% if reserva.cancelada %}
-                            <span class="status cancelada">Cancelada</span>
-                        {% else %}
-                            <span class="status reservada">Reservada</span>
-                        {% endif %}
-                    </td>
-                </tr>
-
-                {% empty %}
-                <tr>
-                    <td colspan="5">Nenhuma reserva encontrada.</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-
-    </div>
-
-</div>
-
+</header>
 {% endblock %}
