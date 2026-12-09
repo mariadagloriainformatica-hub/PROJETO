@@ -1,13 +1,7 @@
-/* =========================================
-   ROOM WORKFLOW - JAVASCRIPT
-   ========================================= */
-
+/*ROOM WORKFLOW - JAVASCRIPT*/
 document.addEventListener("DOMContentLoaded", function () {
 
-    /* =====================================
-       1. CONFIRMAÇÃO DE AÇÕES
-       ===================================== */
-
+    /*1. CONFIRMAÇÃO DE AÇÕES*/
     const elementosConfirmacao = document.querySelectorAll("[data-confirm]");
 
     elementosConfirmacao.forEach(function (elemento) {
@@ -21,9 +15,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
 
-    /* =====================================
-       2. CONFIRMAÇÃO DE ENVIO DE FORMULÁRIOS
-       ===================================== */
+    /*2. CONFIRMAÇÃO DE ENVIO DE FORMULÁRIOS*/
 
     const formulariosConfirmacao = document.querySelectorAll(
         "form[data-confirm]"
@@ -40,9 +32,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
 
-    /* =====================================
-       3. OCULTAR MENSAGENS AUTOMATICAMENTE
-       ===================================== */
+    /*3. OCULTAR MENSAGENS AUTOMATICAMENTE*/
 
     const mensagens = document.querySelectorAll(".mensagem");
 
@@ -59,9 +49,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
 
-    /* =====================================
-       4. EVITAR ENVIO DUPLICADO
-       ===================================== */
+    /*4. EVITAR ENVIO DUPLICADO*/
 
     const formularios = document.querySelectorAll("form");
 
@@ -94,9 +82,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
 
-    /* =====================================
-       5. MOSTRAR E OCULTAR SENHA
-       ===================================== */
+    /*5. MOSTRAR E OCULTAR SENHA*/
 
     const botoesSenha = document.querySelectorAll("[data-toggle-password]");
 
@@ -121,9 +107,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
 
-    /* =====================================
-       6. MARCAR NOTIFICAÇÕES COMO LIDAS
-       ===================================== */
+    /*6. MARCAR NOTIFICAÇÕES COMO LIDAS*/
 
     const notificacoes = document.querySelectorAll(
         ".card-notificacao.nao-lida"
@@ -142,43 +126,67 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });
 
+    /*7. FILTROS DE TABELAS*/
+const pesquisaUsuarios = document.querySelector("[data-user-search]");
+const filtroStatus = document.getElementById("filtroStatus");
+const filtroPerfil = document.getElementById("filtroPerfil");
+const tabelaUsuarios = document.getElementById("tabelaUsuarios");
 
-    /* =====================================
-       7. FILTROS DE TABELAS
-       ===================================== */
+if (pesquisaUsuarios && filtroStatus && filtroPerfil && tabelaUsuarios) {
 
-    const camposBusca = document.querySelectorAll("[data-table-search]");
+    function normalizar(texto) {
+        return texto
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "");
+    }
 
-    camposBusca.forEach(function (campo) {
+    function filtrarUsuarios() {
 
-        campo.addEventListener("input", function () {
+        const pesquisa = normalizar(pesquisaUsuarios.value);
+        const statusSelecionado = filtroStatus.value;
+        const perfilSelecionado = filtroPerfil.value;
 
-            const tabelaId = campo.dataset.tableSearch;
-            const tabela = document.getElementById(tabelaId);
+        const linhas = tabelaUsuarios.querySelectorAll("tbody tr");
 
-            if (!tabela) {
-                return;
-            }
+        linhas.forEach(function (linha) {
 
-            const termo = campo.value.toLowerCase();
-            const linhas = tabela.querySelectorAll("tbody tr");
+            const colunas = linha.querySelectorAll("td");
 
-            linhas.forEach(function (linha) {
+            if (colunas.length < 6) return;
 
-                const conteudo = linha.textContent.toLowerCase();
+            const nome = normalizar(colunas[0].textContent);
+            const status = normalizar(colunas[1].textContent);
+            const matricula = normalizar(colunas[2].textContent);
+            const perfil = normalizar(colunas[3].textContent);
+            const email = normalizar(colunas[4].textContent);
 
-                linha.style.display = conteudo.includes(termo)
-                    ? ""
-                    : "none";
-            });
+            const correspondePesquisa =
+                nome.includes(pesquisa) ||
+                matricula.includes(pesquisa) ||
+                email.includes(pesquisa);
+
+            const correspondeStatus =
+                !statusSelecionado ||
+                status.includes(statusSelecionado);
+
+            const correspondePerfil =
+                !perfilSelecionado ||
+                perfil.includes(perfilSelecionado);
+
+            linha.style.display =
+                correspondePesquisa &&
+                correspondeStatus &&
+                correspondePerfil ? "" : "none";
         });
-    });
+    }
 
+    pesquisaUsuarios.addEventListener("input", filtrarUsuarios);
+    filtroStatus.addEventListener("change", filtrarUsuarios);
+    filtroPerfil.addEventListener("change", filtrarUsuarios);
+}
 
-    /* =====================================
-       8. LIMPAR CAMPOS DE PESQUISA
-       ===================================== */
-
+    /*8. LIMPAR CAMPOS DE PESQUISA*/
     const botoesLimpar = document.querySelectorAll("[data-clear-search]");
 
     botoesLimpar.forEach(function (botao) {
@@ -196,9 +204,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
 
-    /* =====================================
-       9. VALIDAÇÃO DE CAMPOS OBRIGATÓRIOS
-       ===================================== */
+    /*9. VALIDAÇÃO DE CAMPOS OBRIGATÓRIOS*/
 
     const camposObrigatorios = document.querySelectorAll(
         "input[required], select[required], textarea[required]"

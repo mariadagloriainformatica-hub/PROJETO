@@ -43,7 +43,23 @@
                 <span class="status disponivel">Livre</span>
                 <small>Disponível para reservas.</small>
             {% endif %}
-        </p>
+               </p>
+
+        {% if request.user.is_superuser or request.user.perfil.tipo == 'ADM' %}
+
+            <div class="acoes-sala">
+
+                <a href="{% url 'sala_edit' sala.pk %}" class="botao-secundario">
+                    Editar sala
+                </a>
+
+                <a href="{% url 'sala_delete' sala.pk %}" class="botao-principal">
+                    Excluir sala
+                </a>
+
+            </div>
+
+        {% endif %}
 
     </div>
 

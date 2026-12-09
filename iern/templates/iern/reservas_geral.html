@@ -1,3 +1,4 @@
+
 {% extends 'iern/base.html' %}
 
 {% block title %}Reservas - Room Workflow{% endblock %}
@@ -8,7 +9,7 @@
 <div class="pagina-cabecalho">
     <div>
         <h1>Reservas</h1>
-        <p>Visualize todas as reservas realizadas no sistema.</p>
+        <p>Visualize todas as reservas por sala e horário.</p>
     </div>
 
     <a href="{% url 'reserva_add' %}" class="botao-principal">
@@ -16,27 +17,31 @@
     </a>
 </div>
 
+<!-- FILTROS -->
 <div class="filtros-container">
 
     <form method="GET" class="filtros-form">
 
         <div class="campo-formulario">
             <label for="data">Data</label>
-            <input type="date" name="data" id="data"
-                   value="{{ request.GET.data }}">
+            <input
+                type="date"
+                name="data"
+                id="data"
+                value="{{ data_filtro|default:'' }}"
+            >
         </div>
 
         <div class="campo-formulario">
             <label for="sala">Sala</label>
-
             <select name="sala" id="sala">
                 <option value="">Todas as salas</option>
 
                 {% for sala in salas %}
-                    <option value="{{ sala.pk }}"
-                        {% if request.GET.sala == sala.pk|stringformat:"s" %}
-                            selected
-                        {% endif %}>
+                    <option
+                        value="{{ sala.id }}"
+                        {% if sala_filtro|stringformat:"s" == sala.id|stringformat:"s" %}selected{% endif %}
+                    >
                         {{ sala.nome }}
                     </option>
                 {% endfor %}
@@ -44,24 +49,30 @@
         </div>
 
         <button type="submit" class="botao-principal">
-            Filtrar
+            Visualizar
         </button>
+
+        <a href="{% url 'reservas_geral' %}" class="botao-secundario">
+            Limpar filtros
+        </a>
 
     </form>
 
 </div>
 
-<div class="tabela-container">
+<!-- TABELA DE RESERVAS -->
+<div class="planilha-reservas">
 
-    <table>
+    <table class="tabela-grade-reservas">
 
         <thead>
             <tr>
                 <th>Data</th>
                 <th>Horário</th>
                 <th>Sala</th>
-                <th>Usuário</th>
+                <th>Reservado por</th>
                 <th>Status</th>
+                <th>Ações</th>
             </tr>
         </thead>
 
@@ -69,29 +80,86 @@
 
             {% for reserva in reservas %}
 
-            <tr>
-                <td>{{ reserva.data|date:"d/m/Y" }}</td>
+                <tr>
+                    <td>{{ reserva.data|date:"d/m/Y" }}</td>
 
-                <td>{{ reserva.get_horario_inicio_display }}</td>
+                    <td>{{ reserva.horario_inicio|time:"H:i" }}</td>
 
-                <td>{{ reserva.sala.nome }}</td>
+                    <td>{{ reserva.sala.nome }}</td>
 
-                <td>{{ reserva.usuario.username }}</td>
+                    <td>
+                        {{ reserva.usuario.get_full_name|default:reserva.usuario.username }}
+                    </td>
 
-                <td>
-                    {% if reserva.cancelada %}
-                        <span class="status cancelada">Cancelada</span>
-                    {% else %}
-                        <span class="status reservada">Reservada</span>
-                    {% endif %}
-                </td>
-            </tr>
+                    <td>
+                        {% if reserva.cancelada %}
+                            <span class="status-grade cancelada">
+                                Cancelada
+                            </span>
+                        {% else %}
+                            <span class="status-grade reservada">
+                                Reservada
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+
+                        {% if request.user.is_superuser or request.user.perfil.tipo == 'ADM' or request.user.id == reserva.usuario_id %}
+
+                            <form
+                                method="POST"
+                                action="{% url 'reserva_cancelar' reserva.id %}"
+                                onsubmit="return confirm('Tem certeza de que deseja cancelar esta reserva?');"
+                            >
+
+                                {% csrf_token %}
+
+                                {% if request.user.is_superuser or request.user.perfil.tipo == 'ADM' %}
+
+                                    {% if request.user.id != reserva.usuario_id %}
+
+                                        <div class="campo-formulario">
+                                            <label for="motivo-{{ reserva.id }}">
+                                                Motivo do cancelamento
+                                            </label>
+
+                                            <textarea
+                                                name="motivo_cancelamento"
+                                                id="motivo-{{ reserva.id }}"
+                                                class="form-control"
+                                                rows="2"
+                                                placeholder="Informe o motivo..."
+                                                required
+                                            ></textarea>
+                                        </div>
+
+                                    {% endif %}
+
+                                {% endif %}
+
+                                <button type="submit" class="botao-secundario">
+                                    Cancelar reserva
+                                </button>
+
+                            </form>
+
+                        {% else %}
+
+                            <span>Sem permissão</span>
+
+                        {% endif %}
+
+                    </td>
+                </tr>
 
             {% empty %}
 
-            <tr>
-                <td colspan="5">Nenhuma reserva encontrada.</td>
-            </tr>
+                <tr>
+                    <td colspan="6">
+                        Nenhuma reserva encontrada.
+                    </td>
+                </tr>
 
             {% endfor %}
 

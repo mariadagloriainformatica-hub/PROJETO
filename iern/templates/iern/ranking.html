@@ -1,3 +1,4 @@
+
 {% extends 'iern/base.html' %}
 
 {% block title %}Ranking - Room Workflow{% endblock %}
@@ -8,34 +9,29 @@
 <div class="pagina-cabecalho">
     <div>
         <h1>Ranking de reservas</h1>
-        <p>Confira os professores que mais realizaram reservas.</p>
+        <p>Confira os professores que mais utilizaram os horários das salas.</p>
     </div>
 </div>
 
+<!-- FILTRO DE PERÍODO -->
 <div class="filtros-container">
-
     <form method="GET" class="filtros-form">
 
         <div class="campo-formulario">
             <label for="periodo">Período</label>
 
             <select name="periodo" id="periodo">
-
-                <option value="mes"
-                    {% if periodo == 'mes' %}selected{% endif %}>
+                <option value="mes" {% if periodo == 'mes' %}selected{% endif %}>
                     Este mês
                 </option>
 
-                <option value="semana"
-                    {% if periodo == 'semana' %}selected{% endif %}>
+                <option value="semana" {% if periodo == 'semana' %}selected{% endif %}>
                     Esta semana
                 </option>
 
-                <option value="ano"
-                    {% if periodo == 'ano' %}selected{% endif %}>
+                <option value="ano" {% if periodo == 'ano' %}selected{% endif %}>
                     Este ano
                 </option>
-
             </select>
         </div>
 
@@ -44,46 +40,115 @@
         </button>
 
     </form>
-
 </div>
 
-<div class="ranking-container">
+<!-- RANKING GERAL -->
+<section class="secao-ranking">
 
-    {% for professor in ranking %}
+    <h2>Ranking geral de professores</h2>
 
-    <div class="card-ranking">
+    <div class="ranking-container">
 
-        <div class="ranking-posicao">
-            {{ forloop.counter }}º
+        {% for professor in ranking %}
+
+        <div class="card-ranking">
+
+            <div class="ranking-posicao">
+                {{ forloop.counter }}º
+            </div>
+
+            <div class="ranking-informacoes">
+                <h3>
+                    {{ professor.get_full_name|default:professor.username }}
+                </h3>
+
+                <p>
+                    {{ professor.total_horarios }}
+                    {% if professor.total_horarios == 1 %}
+                        horário utilizado
+                    {% else %}
+                        horários utilizados
+                    {% endif %}
+                </p>
+            </div>
+
+            {% if forloop.counter == 1 %}
+                <span class="medalha">🥇</span>
+            {% elif forloop.counter == 2 %}
+                <span class="medalha">🥈</span>
+            {% elif forloop.counter == 3 %}
+                <span class="medalha">🥉</span>
+            {% endif %}
+
         </div>
 
-        <div class="ranking-informacoes">
+        {% empty %}
 
-            <h3>{{ professor.usuario__username }}</h3>
+        <p>Nenhum professor possui horários utilizados nesse período.</p>
 
-            <p>
-                {{ professor.total_reservas }} reservas realizadas
-            </p>
-
-        </div>
-
-        {% if forloop.counter == 1 %}
-            <span class="medalha">🥇</span>
-        {% elif forloop.counter == 2 %}
-            <span class="medalha">🥈</span>
-        {% elif forloop.counter == 3 %}
-            <span class="medalha">🥉</span>
-        {% endif %}
+        {% endfor %}
 
     </div>
 
-    {% empty %}
+</section>
 
-    <p>Nenhum dado disponível para o ranking.</p>
+<!-- RANKING POR SALA -->
+<section class="secao-ranking">
 
-    {% endfor %}
+    <h2>Ranking por sala</h2>
 
-</div>
+    <div class="ranking-salas-container">
+
+        {% for item in salas_ranking %}
+
+        <div class="card-ranking-sala">
+
+            <div class="cabecalho-ranking-sala">
+                <h3>{{ item.sala.nome }}</h3>
+                <span>Top 3 professores</span>
+            </div>
+
+            <div class="lista-ranking-sala">
+
+                {% for professor in item.ranking %}
+
+                <div class="item-ranking-sala">
+
+                    <div class="ranking-sala-posicao">
+                        {{ forloop.counter }}º
+                    </div>
+
+                    <div class="ranking-sala-professor">
+                        <strong>
+                            {{ professor.get_full_name|default:professor.username }}
+                        </strong>
+
+                        <span>
+                            {{ professor.total_horarios }}
+                            {% if professor.total_horarios == 1 %}
+                                horário
+                            {% else %}
+                                horários
+                            {% endif %}
+                        </span>
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <p>Nenhuma sala possui utilização registrada nesse período.</p>
+
+        {% endfor %}
+
+    </div>
+
+</section>
 
 {% endblock %}
-

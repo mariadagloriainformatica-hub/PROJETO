@@ -1,0 +1,308 @@
+{% extends 'iern/base.html' %}
+
+{% block title %}Usuários - Room Workflow{% endblock %}
+{% block page_title %}Usuários{% endblock %}
+
+{% block content %}
+
+<style>
+    .usuarios-container {
+        width: 100%;
+        padding: 20px;
+    }
+
+    .usuarios-topo {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .usuarios-topo h1 {
+        margin: 0;
+        font-size: 24px;
+        color: #142d4e;
+    }
+
+    .usuarios-topo p {
+        margin-top: 5px;
+        color: #777;
+        font-size: 13px;
+    }
+
+    .usuarios-filtros {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+    }
+
+    .usuarios-filtros input,
+    .usuarios-filtros select {
+        padding: 10px 14px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        outline: none;
+        background: #fff;
+        font-size: 13px;
+    }
+
+    .usuarios-filtros input {
+        flex: 1;
+        min-width: 200px;
+    }
+
+    .usuarios-filtros input:focus,
+    .usuarios-filtros select:focus {
+        border-color: #6c35c8;
+    }
+
+    .btn-cadastrar {
+        background: #7027d8;
+        color: white;
+        padding: 10px 16px;
+        border-radius: 7px;
+        border: none;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 13px;
+        transition: .2s;
+    }
+
+    .btn-cadastrar:hover {
+        background: #5b1db5;
+    }
+
+    .usuarios-card {
+        background: #fff;
+        border-radius: 12px;
+        border: 1px solid #eee;
+        overflow: hidden;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, .04);
+    }
+
+    .usuarios-tabela {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .usuarios-tabela thead {
+        background: #f6f3fb;
+    }
+
+    .usuarios-tabela th {
+        padding: 14px 12px;
+        text-align: left;
+        color: #4c286e;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .usuarios-tabela td {
+        padding: 13px 12px;
+        border-top: 1px solid #eee;
+        font-size: 13px;
+        color: #444;
+    }
+
+    .usuarios-tabela tbody tr:hover {
+        background: #faf8fd;
+    }
+
+    .status {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .status-ativo {
+        background: #e5f7eb;
+        color: #218344;
+    }
+
+    .status-inativo {
+        background: #fde8e8;
+        color: #c0392b;
+    }
+
+    .btn-acao {
+        padding: 6px 10px;
+        border: none;
+        border-radius: 5px;
+        color: white;
+        font-size: 11px;
+        text-decoration: none;
+        cursor: pointer;
+        display: inline-block;
+    }
+
+    .btn-editar {
+        background: #3498db;
+    }
+
+    .btn-excluir {
+        background: #e74c3c;
+    }
+
+    .btn-editar:hover {
+        background: #247bb5;
+    }
+
+    .btn-excluir:hover {
+        background: #c93629;
+    }
+
+    .acoes {
+        display: flex;
+        gap: 6px;
+        white-space: nowrap;
+    }
+
+    .tabela-vazia {
+        text-align: center;
+        padding: 35px !important;
+        color: #888 !important;
+    }
+
+    .usuarios-rodape {
+        padding: 13px 16px;
+        font-size: 12px;
+        color: #777;
+        border-top: 1px solid #eee;
+    }
+
+    @media (max-width: 900px) {
+        .usuarios-card {
+            overflow-x: auto;
+        }
+
+        .usuarios-tabela {
+            min-width: 850px;
+        }
+    }
+</style>
+
+<div class="usuarios-container">
+
+    <!-- CABEÇALHO -->
+    <div class="usuarios-topo">
+        <div>
+            <h1>Usuários</h1>
+            <p>Gerenciamento de usuários do sistema</p>
+        </div>
+        <a href="{% url 'usuario_add' %}" class="btn-cadastrar">+ Cadastrar novo usuário</a>
+    </div>
+
+    <!-- PESQUISA E FILTROS -->
+    <div class="usuarios-filtros">
+
+        <input type="text" id="pesquisaUsuario" data-user-search placeholder="Buscar por nome, matrícula ou e-mail...">
+
+        <select id="filtroStatus">
+            <option value="">Todos os status</option>
+            <option value="ativo">Ativos</option>
+            <option value="inativo">Inativos</option>
+        </select>
+
+        <select id="filtroPerfil">
+            <option value="">Todos os perfis</option>
+            <option value="administrador">Administrador</option>
+            <option value="professor">Professor</option>
+        </select>
+    </div>
+
+    <!-- TABELA -->
+    <div class="usuarios-card">
+
+        <table class="usuarios-tabela" id="tabelaUsuarios">
+
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>Status</th>
+                    <th>Matrícula</th>
+                    <th>Perfil</th>
+                    <th>E-mail</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for usuario in usuarios %}
+
+                <tr>
+                    <td>
+                        {{ usuario.get_full_name|default:usuario.username }}
+                    </td>
+
+                    <td>
+                        {% if usuario.is_active %}
+                        <span class="status status-ativo">Ativo</span>
+                        {% else %}
+                        <span class="status status-inativo">Inativo</span>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ usuario.perfil.matricula }}</td>
+
+                    <td>{{ usuario.perfil.get_tipo_display }}</td>
+
+                    <td>{{ usuario.email }}</td>
+
+                    <td>
+                        <div class="acoes">
+
+                            <a href="{% url 'usuario_edit' usuario.id %}" class="btn-acao btn-editar">
+                                Editar
+                            </a>
+
+                            {% if usuario.is_active %}
+                            <form method="POST" action="{% url 'usuario_desativar' usuario.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-acao btn-excluir"
+                                    onclick="return confirm('Deseja realmente desativar este usuário?')">
+                                    Desativar
+                                </button>
+                            </form>
+                            {% else %}
+                            <form method="POST" action="{% url 'usuario_reativar' usuario.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-acao btn-reativar" style="background-color: #218344;"
+                                    onclick="return confirm('Deseja realmente reativar este usuário?')">
+                                    Reativar
+                                </button>
+                            </form>
+                            {% endif %}
+
+                        </div>
+                    </td>
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="6" class="tabela-vazia">
+                        Nenhum usuário cadastrado.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+        <div class="usuarios-rodape">
+            Usuários cadastrados no sistema
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

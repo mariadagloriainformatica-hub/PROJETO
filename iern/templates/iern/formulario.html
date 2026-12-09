@@ -14,36 +14,96 @@
 
 <div class="formulario-container">
 
-    <form method="POST" enctype="multipart/form-data">
+    <form method="POST">
 
         {% csrf_token %}
 
-        {% for campo in form %}
+        {% if titulo == 'Reservar sala' %}
 
             <div class="campo-formulario">
+                <label for="{{ form.sala.id_for_label }}">Sala</label>
+                {{ form.sala }}
 
-                <label for="{{ campo.id_for_label }}">
-                    {{ campo.label }}
-                </label>
-
-                {{ campo }}
-
-                {% if campo.help_text %}
-                    <small>{{ campo.help_text }}</small>
-                {% endif %}
-
-                {% for erro in campo.errors %}
+                {% for erro in form.sala.errors %}
                     <span class="erro-campo">{{ erro }}</span>
                 {% endfor %}
-
             </div>
 
-        {% endfor %}
+            <div class="campo-formulario">
+                <label for="{{ form.data.id_for_label }}">Data</label>
+                {{ form.data }}
 
-        {% if form.non_field_errors %}
-            <div class="mensagem erro">
-                {{ form.non_field_errors }}
+                {% for erro in form.data.errors %}
+                    <span class="erro-campo">{{ erro }}</span>
+                {% endfor %}
             </div>
+
+            <div class="campo-formulario">
+                <label>Horários</label>
+
+                <div id="lista-horarios">
+
+                    <div class="linha-horario">
+                        <select name="horarios" class="form-control" required>
+                            <option value="">Selecione um horário</option>
+
+                            {% for valor, descricao in horarios_disponiveis %}
+                                <option value="{{ valor }}">{{ descricao }}</option>
+                            {% endfor %}
+                        </select>
+
+                        <button type="button" class="botao-remover-horario" disabled>
+                            Remover
+                        </button>
+                    </div>
+
+                </div>
+
+                <button type="button" id="adicionar-horario">
+                    + Adicionar horário
+                </button>
+
+                {% for erro in form.horarios.errors %}
+                    <span class="erro-campo">{{ erro }}</span>
+                {% endfor %}
+            </div>
+
+            {% if form.non_field_errors %}
+                <div class="mensagem erro">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+        {% else %}
+
+            {% for campo in form %}
+
+                <div class="campo-formulario">
+
+                    <label for="{{ campo.id_for_label }}">
+                        {{ campo.label }}
+                    </label>
+
+                    {{ campo }}
+
+                    {% if campo.help_text %}
+                        <small>{{ campo.help_text }}</small>
+                    {% endif %}
+
+                    {% for erro in campo.errors %}
+                        <span class="erro-campo">{{ erro }}</span>
+                    {% endfor %}
+
+                </div>
+
+            {% endfor %}
+
+            {% if form.non_field_errors %}
+                <div class="mensagem erro">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
         {% endif %}
 
         <div class="formulario-acoes">
@@ -61,5 +121,96 @@
     </form>
 
 </div>
+
+{% if titulo == 'Reservar sala' %}
+
+    <template id="modelo-horario">
+        <div class="linha-horario">
+
+            <select name="horarios" class="form-control" required>
+                <option value="">Selecione um horário</option>
+
+                {% for valor, descricao in horarios_disponiveis %}
+                    <option value="{{ valor }}">{{ descricao }}</option>
+                {% endfor %}
+            </select>
+
+            <button type="button" class="botao-remover-horario">
+                Remover
+            </button>
+
+        </div>
+    </template>
+
+    <script>
+        const listaHorarios = document.getElementById('lista-horarios');
+        const botaoAdicionar = document.getElementById('adicionar-horario');
+        const modeloHorario = document.getElementById('modelo-horario');
+
+        botaoAdicionar.addEventListener('click', function () {
+            const novoHorario = modeloHorario.content.cloneNode(true);
+
+            listaHorarios.appendChild(novoHorario);
+
+            atualizarBotoesRemover();
+        });
+
+        listaHorarios.addEventListener('click', function (event) {
+            if (event.target.classList.contains('botao-remover-horario')) {
+                event.target.closest('.linha-horario').remove();
+
+                atualizarBotoesRemover();
+            }
+        });
+
+        function atualizarBotoesRemover() {
+            const linhas = listaHorarios.querySelectorAll('.linha-horario');
+            const botoes = listaHorarios.querySelectorAll('.botao-remover-horario');
+
+            botoes.forEach(function (botao) {
+                botao.disabled = linhas.length === 1;
+            });
+        }
+    </script>
+
+    <style>
+        .linha-horario {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .linha-horario select {
+            flex: 1;
+            min-width: 0;
+        }
+
+        #adicionar-horario {
+            margin-top: 8px;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 6px;
+            background-color: #6500d6;
+            color: white;
+            cursor: pointer;
+        }
+
+        .botao-remover-horario {
+            padding: 10px 12px;
+            border: none;
+            border-radius: 6px;
+            background-color: #dc3545;
+            color: white;
+            cursor: pointer;
+        }
+
+        .botao-remover-horario:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+    </style>
+
+{% endif %}
 
 {% endblock %}

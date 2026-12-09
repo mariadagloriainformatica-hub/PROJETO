@@ -1,0 +1,70 @@
+```html
+{% extends 'iern/base.html' %}
+
+{% block title %}Lixeira de notificações - Room Workflow{% endblock %}
+{% block page_title %}Lixeira{% endblock %}
+
+{% block content %}
+
+<div class="pagina-cabecalho">
+    <div>
+        <h1>Lixeira de notificações</h1>
+        <p>Notificações movidas para a lixeira. Você pode restaurá-las.</p>
+    </div>
+</div>
+
+<a href="{% url 'notificacoes' %}" class="botao-secundario">
+    Voltar às notificações
+</a>
+
+<div class="lista-notificacoes">
+
+    {% for notificacao in notificacoes %}
+
+    <div class="card-notificacao">
+
+        <div class="notificacao-icone">
+            ♢
+        </div>
+
+        <div class="notificacao-conteudo">
+
+            {% if notificacao.remetente %}
+                <h3>{{ notificacao.remetente.username }}</h3>
+            {% else %}
+                <h3>Room Workflow</h3>
+            {% endif %}
+
+            <p>{{ notificacao.mensagem }}</p>
+
+            <small>
+                {{ notificacao.data_criacao|date:"d/m/Y H:i" }}
+            </small>
+
+        </div>
+
+        <div class="notificacao-acoes">
+
+            <form method="POST"
+                  action="{% url 'notificacao_restaurar' notificacao.pk %}">
+                {% csrf_token %}
+
+                <button type="submit" class="botao-secundario">
+                    Restaurar
+                </button>
+            </form>
+
+        </div>
+
+    </div>
+
+    {% empty %}
+
+    <p>A lixeira está vazia.</p>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}
+```

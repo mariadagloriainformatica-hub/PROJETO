@@ -1,8 +1,6 @@
-
 from django.urls import path
 from django.contrib.auth import views as auth_views
 from . import views
-
 
 urlpatterns = [
 
@@ -20,6 +18,12 @@ urlpatterns = [
         auth_views.LogoutView.as_view(),
         name='logout'
     ),
+
+    path(
+    'usuarios/reativar/<int:pk>/',
+    views.usuario_reativar,
+    name='usuario_reativar'
+),
 
     # DASHBOARD
     path('', views.dashboard, name='dashboard'),
@@ -40,23 +44,20 @@ urlpatterns = [
 
     # NOTIFICAÇÕES
     path('notificacoes/', views.notificacoes, name='notificacoes'),
-    path('notificacoes/ler/<int:pk>/', views.notificacao_ler, name='notificacao_ler'),
-    path('notificacoes/ler-todas/', views.notificacoes_ler_todas, name='notificacoes_ler_todas'),
-
+    path('notificacoes/excluir/<int:pk>/', views.notificacao_excluir, name='notificacao_excluir'),
+    path('notificacoes/excluir-todas/', views.notificacoes_excluir_todas, name='notificacoes_excluir_todas'),
+    path('notificacoes/lixeira/', views.notificacoes_lixeira, name='notificacoes_lixeira'),
+    path('notificacoes/restaurar/<int:pk>/', views.notificacao_restaurar, name='notificacao_restaurar'),
     # RANKING
     path('ranking/', views.ranking, name='ranking'),
 
     # CONFIGURAÇÕES
     path('configuracoes/', views.configuracoes, name='configuracoes'),
-
+    
     # ADMINISTRAÇÃO
-    path('administracao/', views.administracao, name='administracao'),
+    path('usuarios/', views.gerenciar_usuarios, name='gerenciar_usuarios'),
+    path('usuarios/novo/', views.usuario_add, name='usuario_add'),
+    path('usuarios/editar/<int:pk>/', views.usuario_edit, name='usuario_edit'),
+    path('usuarios/desativar/<int:pk>/', views.usuario_desativar, name='usuario_desativar'),
 
-    # DIREÇÃO
-    path('direcao/', views.direcao_list, name='direcao_list'),
-    path('direcao/adicionar/', views.direcao_add, name='direcao_add'),
-    path('direcao/visualizar/<int:pk>/', views.direcao_visu, name='direcao_visu'),
-    path('direcao/editar/<int:pk>/', views.direcao_edit, name='direcao_edit'),
-    path('direcao/excluir/<int:pk>/', views.direcao_delete, name='direcao_delete'),
 ]
-

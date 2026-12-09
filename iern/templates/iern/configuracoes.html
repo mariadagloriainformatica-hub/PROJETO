@@ -1,4 +1,3 @@
-
 {% extends 'iern/base.html' %}
 
 {% block title %}Configurações - Room Workflow{% endblock %}
@@ -61,46 +60,6 @@
 
             <button type="submit" class="botao-principal">
                 Salvar perfil
-            </button>
-        </form>
-
-    </section>
-
-    <!-- Preferências -->
-    <section class="card-configuracoes">
-
-        <h2>Preferências</h2>
-        <p>Escolha como deseja receber suas notificações.</p>
-
-        <form method="POST">
-            {% csrf_token %}
-
-            <input type="hidden" name="acao" value="preferencias">
-
-            <div class="campo-checkbox">
-                <label>
-                    <input
-                        type="checkbox"
-                        name="notif_email"
-                        {% if perfil.notif_email %}checked{% endif %}
-                    >
-                    Notificações por e-mail
-                </label>
-            </div>
-
-            <div class="campo-checkbox">
-                <label>
-                    <input
-                        type="checkbox"
-                        name="notif_sistema"
-                        {% if perfil.notif_sistema %}checked{% endif %}
-                    >
-                    Notificações no sistema
-                </label>
-            </div>
-
-            <button type="submit" class="botao-principal">
-                Salvar preferências
             </button>
         </form>
 

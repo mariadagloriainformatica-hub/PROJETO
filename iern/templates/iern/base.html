@@ -31,6 +31,11 @@
                 <a href="{% url 'salas' %}">
                     <span>▦</span> Salas
                 </a>
+                {% if request.user.is_superuser or request.user.perfil.tipo == 'ADM' %}
+                <a href="{% url 'gerenciar_usuarios' %}">
+                    <span>♙</span> Gerenciar usuários
+                </a>
+                {% endif %}
 
                 <a href="{% url 'reservas_geral' %}">
                     <span>▤</span> Reservas
@@ -51,12 +56,6 @@
                 <a href="{% url 'configuracoes' %}">
                     <span>⚙</span> Configurações
                 </a>
-
-                {% if request.user.perfilusuario.tipo == 'DIRECAO' or request.user.perfilusuario.tipo == 'ADM' %}
-                <a href="{% url 'direcao_list' %}">
-                    <span>♙</span> Direção
-                </a>
-                {% endif %}
 
             </nav>
 
@@ -101,7 +100,7 @@
 
     </div>
 
-    <script src="{% static 'iern/js/app.js' %}"></script>
+    <script src="{% static 'js/app.js' %}"></script>
 
 </body>
 

@@ -12,6 +12,22 @@
     </div>
 </div>
 
+<div class="notificacoes-cabecalho">
+
+    <form method="POST" action="{% url 'notificacoes_excluir_todas' %}">
+        {% csrf_token %}
+        <button type="submit" class="botao-secundario"
+                onclick="return confirm('Mover todas as notificações para a lixeira?')">
+            Mover todas para a lixeira
+        </button>
+    </form>
+
+    <a href="{% url 'notificacoes_lixeira' %}" class="botao-secundario">
+        Ver lixeira
+    </a>
+
+</div>
+
 <div class="lista-notificacoes">
 
     {% for notificacao in notificacoes %}
@@ -40,20 +56,17 @@
 
         <div class="notificacao-acoes">
 
-            {% if not notificacao.lida %}
-                <form method="POST"
-                      action="{% url 'notificacao_ler' notificacao.pk %}">
+            <form method="POST"
+                  action="{% url 'notificacao_excluir' notificacao.pk %}"
+                  onsubmit="return confirm('Mover esta notificação para a lixeira?')">
 
-                    {% csrf_token %}
+                {% csrf_token %}
 
-                    <button type="submit" class="botao-secundario">
-                        Marcar como lida
-                    </button>
+                <button type="submit" class="botao-secundario">
+                    Mover para lixeira
+                </button>
 
-                </form>
-            {% else %}
-                <span class="status disponivel">Lida</span>
-            {% endif %}
+            </form>
 
         </div>
 
